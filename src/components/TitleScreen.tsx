@@ -278,7 +278,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {canStart ? <CheckCircle2 size={14} color="#7f5b24" /> : <AlertCircle size={14} />}
         <span>
           {canStart
-            ? `后台接口就绪${apiSettings.lastLatencyMs ? ` · ${apiSettings.lastLatencyMs}ms` : ''}`
+            ? '后台已接通'
             : '须先至「后台」测通 API 方可开幕'}
         </span>
       </button>
@@ -298,8 +298,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           transition: 'opacity 600ms ease',
         }}
       >
-        <span className="font-fr" style={{ fontSize: 15 }}>Versailles, Janvier 1749</span>
-        <span style={{ marginLeft: 10 }}>· 小剧场第一幕</span>
+        <span className="font-fr" style={{ fontSize: 15 }}>Versailles, l'hiver 1749</span>
+        <span style={{ marginLeft: 10 }}>· 第一幕《迷途的爱神》</span>
       </div>
 
       {/* Right column (desktop) / Centered column (mobile portrait): Logo + Playbill plaque */}

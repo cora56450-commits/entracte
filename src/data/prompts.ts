@@ -495,7 +495,7 @@ function getForbiddenReminder(charId: string, state: GameState): string {
 
 export function buildPlayerProfileBlock(state: GameState): string {
   const p = state.profile;
-  const attrName = TALENT_ATTR_LABEL[p.talent] || '天赋值';
+  const attrName = TALENT_ATTR_LABEL[p.talent] || '才艺';
   return [
     '## 【块13：玩家档案】',
     `- 芳名：${p.firstName}；家族：德·${p.familyName}；年龄：${p.age}；性别：${p.gender}`,

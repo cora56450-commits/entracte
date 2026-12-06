@@ -16,6 +16,15 @@ interface HandbookModalProps {
 
 type TabId = 'stats' | 'characters' | 'fans' | 'evidence' | 'wardrobe' | 'letters';
 
+const RIGHT_PAGE_TITLES: Record<TabId, { zh: string; fr: string; img?: string }> = {
+  stats: { zh: '我的数值', fr: 'État' },
+  characters: { zh: '回忆簿', fr: 'Mémoires', img: './assets/ui/titles/tt_huiyi.png' },
+  fans: { zh: '扇语图鉴', fr: "L'éventail" },
+  evidence: { zh: '证物册', fr: 'Pièces' },
+  wardrobe: { zh: '衣橱本子', fr: 'Garde-robe' },
+  letters: { zh: '流言家书', fr: 'Lettres' },
+};
+
 const TAB_ITEMS: Array<{ id: TabId; label: string; color: 'pink' | 'yellow' | 'blue' | 'mint' | 'lilac' | 'cream' }> = [
   { id: 'stats', label: '我的数值', color: 'pink' },
   { id: 'characters', label: '三人与众人', color: 'yellow' },
@@ -132,7 +141,10 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
             <X size={15} />
           </button>
 
-          <KProportionalFrame kind="book" style={{ width: '100%' }} paddingOverride="7.5% 7% 9% 7%">
+          {/* Page area measured on k_book.png: corner roses/leaves reach 17% in above 12% height, 6.5% in at
+              18–26%, and 8–11% in below 78%. Text runs 18.3%–78% high and 9.6% from the sides, keeping
+              >=12px from every flourish (UI设计规范 rule 3). CSS % padding is relative to width. */}
+          <KProportionalFrame kind="book" style={{ width: '100%' }} paddingOverride="11.7% 9.6% 14% 9.6%">
             {/* Two-Page Interior Spread separated cleanly at spine ribbon (47.5% / 52.5%) */}
             <div
               style={{
@@ -140,7 +152,8 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
                 height: '100%',
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                gap: '6.5%',
+                // wide enough that neither page touches the spine ribbon (49–52% of the book)
+                gap: '9%',
                 color: '#4A3226',
               }}
             >
@@ -219,7 +232,16 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
                           <img src={f.icon} alt={f.name} style={{ width: 34, height: 34, objectFit: 'contain' }} />
                           <div>
                             <div style={{ fontWeight: 700 }}>{known ? f.name : '未习得动作'}</div>
-                            <div style={{ fontSize: 11.5, color: '#6E5446' }}>{known ? f.meaning : f.howToLearn}</div>
+                            <div style={{ fontSize: 11.5, color: '#6E5446' }}>
+                              {known ? (
+                                f.meaning
+                              ) : (
+                                <>
+                                  <span style={{ display: 'inline-block', marginRight: 6, padding: '0 6px', borderRadius: 8, background: 'rgba(231,185,180,0.45)', color: '#8E4A57', fontSize: 10.5, fontWeight: 700, fontStyle: 'normal' }}>怎么学</span>
+                                  {f.howToLearn}
+                                </>
+                              )}
+                            </div>
                           </div>
                         </div>
                       );
@@ -288,9 +310,14 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
 
               {/* RIGHT PAGE */}
               <div className="parchment-scroll" style={{ overflowY: 'auto', paddingRight: 10, fontSize: 13 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(168,128,63,0.35)', paddingBottom: 6, marginBottom: 10 }}>
-                  <img src="./assets/ui/titles/tt_huiyi.png" alt="回忆" style={{ height: 22, objectFit: 'contain' }} />
-                  <span className="font-fr" style={{ fontSize: 14, color: '#8E4A57' }}>Mémoires</span>
+                {/* Title matches what this page shows */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid rgba(168,128,63,0.35)', paddingBottom: 6, marginBottom: 10 }}>
+                  {RIGHT_PAGE_TITLES[tab].img ? (
+                    <img src={RIGHT_PAGE_TITLES[tab].img} alt={RIGHT_PAGE_TITLES[tab].zh} style={{ height: 22, objectFit: 'contain' }} />
+                  ) : (
+                    <span style={{ fontSize: 18, fontWeight: 700, letterSpacing: '0.12em', color: '#A8803F' }}>{RIGHT_PAGE_TITLES[tab].zh}</span>
+                  )}
+                  <span className="font-fr" style={{ fontSize: 14, color: '#8E4A57', fontStyle: 'italic' }}>{RIGHT_PAGE_TITLES[tab].fr}</span>
                 </div>
 
                 {tab === 'stats' && (
@@ -347,7 +374,16 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
                           <img src={f.icon} alt={f.name} style={{ width: 34, height: 34, objectFit: 'contain' }} />
                           <div>
                             <div style={{ fontWeight: 700 }}>{known ? f.name : '未习得动作'}</div>
-                            <div style={{ fontSize: 11.5, color: '#6E5446' }}>{known ? f.meaning : f.howToLearn}</div>
+                            <div style={{ fontSize: 11.5, color: '#6E5446' }}>
+                              {known ? (
+                                f.meaning
+                              ) : (
+                                <>
+                                  <span style={{ display: 'inline-block', marginRight: 6, padding: '0 6px', borderRadius: 8, background: 'rgba(231,185,180,0.45)', color: '#8E4A57', fontSize: 10.5, fontWeight: 700, fontStyle: 'normal' }}>怎么学</span>
+                                  {f.howToLearn}
+                                </>
+                              )}
+                            </div>
                           </div>
                         </div>
                       );

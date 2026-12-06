@@ -31,6 +31,8 @@ body,
   color: var(--rococo-ink);
   font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'Cormorant Garamond', Georgia, serif;
   -webkit-font-smoothing: antialiased;
+  /* Keep full-width punctuation full width (Chrome trims runs like ？？？ by default) */
+  text-spacing-trim: space-all;
 }
 
 .font-fr {

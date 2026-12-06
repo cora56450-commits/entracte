@@ -23,42 +23,42 @@ export const FAN_GESTURES: Array<{
     shortLabel: '合扇点唇',
     icon: './assets/ui/parts/ui_fan_shh.png',
     meaning: '嘘——台上正在唱，不要出声。',
-    howToLearn: '第 2 天由奥尔唐丝亲授',
+    howToLearn: '第 2 天排练时，奥尔唐丝会教你',
   },
   {
     name: '扇子敲掌心两下',
     shortLabel: '敲掌心',
     icon: './assets/ui/parts/ui_fan_tap.png',
     meaning: '该你上场了。',
-    howToLearn: '第 2 天由奥尔唐丝亲授',
+    howToLearn: '第 2 天排练时，奥尔唐丝会教你',
   },
   {
     name: '全开扇遮脸',
     shortLabel: '全开遮脸',
     icon: './assets/ui/parts/ui_fan_hide.png',
     meaning: '我在笑，别看我。',
-    howToLearn: '第 2 天由奥尔唐丝亲授',
+    howToLearn: '第 2 天排练时，奥尔唐丝会教你',
   },
   {
     name: '扇尖指门',
     shortLabel: '扇尖指门',
     icon: './assets/ui/parts/ui_fan_door.png',
     meaning: '出去说话。',
-    howToLearn: '晨/夜在剧场或后台偷看他人打扇学会',
+    howToLearn: '晨或夜去剧场、后台走走，留意别人怎么打扇',
   },
   {
     name: '半开扇在胸前慢摇',
     shortLabel: '胸前慢摇',
     icon: './assets/ui/parts/ui_fan_listen.png',
     meaning: '我在听，接着说。',
-    howToLearn: '晨/夜在长廊或镜厅偷看他人打扇学会',
+    howToLearn: '晨或夜去长廊、镜厅走走，留意别人怎么打扇',
   },
   {
     name: '递出扇柄',
     shortLabel: '递出扇柄',
     icon: './assets/ui/parts/ui_fan_handle.png',
     meaning: '快替我解围！',
-    howToLearn: '第 9 天首演突发事故时由奥尔唐丝当场递出',
+    howToLearn: '首演之夜，自然会懂',
   },
 ];
 
@@ -278,6 +278,24 @@ const SPEAKER_TO_INTRO_ID: Record<string, string> = {
   妮农: 'ninon',
   蓬帕杜夫人: 'pompadour',
 };
+
+/**
+ * Close the front intro card. When it was the last one queued, resume the script:
+ * the node that queued the cards returned early, so nothing else would advance it.
+ */
+export function dismissIntroCard(
+  inputState: GameState,
+  days: Record<number, ParsedDayScript>,
+  config: GameConfig
+): GameState {
+  if (inputState.pendingIntroCards.length === 0) return inputState;
+  const [dismissedId, ...rest] = inputState.pendingIntroCards;
+  const seen = inputState.seenIntroCards.includes(dismissedId)
+    ? inputState.seenIntroCards
+    : [...inputState.seenIntroCards, dismissedId];
+  const next: GameState = { ...inputState, seenIntroCards: seen, pendingIntroCards: rest };
+  return rest.length === 0 ? advanceScript(next, days, config) : next;
+}
 
 export function advanceScript(
   inputState: GameState,
@@ -999,7 +1017,7 @@ export function transitionToNextDay(
     outfitNote = (outfitNote ? outfitNote + '\n' : '') + '昨夜你累到近乎病倒，勉强撑着起来赶排练。';
     if (prevState.profile.talent === '金嗓子') {
       talent = Math.max(0, talent - 1);
-      outfitNote += '（嗓音略哑，天赋值 -1）';
+      outfitNote += '（嗓音略哑，才艺 -1）';
     }
   }
 

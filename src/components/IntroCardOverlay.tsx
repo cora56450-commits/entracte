@@ -139,45 +139,46 @@ export const IntroCardOverlay: React.FC<IntroCardOverlayProps> = ({ card, config
         <KProportionalFrame
           kind="playbill2"
           style={{ width: '100%' }}
-          paddingOverride="14% 13% 12% 13%"
+          // Measured on k_playbill2.png: drape ends ~34% down, side tassels reach 11.2% in.
+          // Body starts below the drape and keeps >=12px from tassels (CSS % padding is relative to width).
+          paddingOverride="30% 15% 11.6% 15%"
           contentClassName="flex flex-col justify-between"
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(8px, 1.4vh, 14px)' }}>
-            <div
-              className="intro-seq-item"
-              style={{
-                animationDelay: '180ms',
-                paddingBottom: 6,
-                borderBottom: '1px dashed rgba(168,128,63,0.45)',
-              }}
-            >
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#8E4A57', letterSpacing: '0.1em' }}>饰 · 剧团身份</div>
-              <div style={{ fontSize: 'clamp(14px, 1.45cqw, 17px)', fontWeight: 700, color: '#4A3226', marginTop: 2 }}>
-                {card.role}
-              </div>
+          {/* 「饰 · 剧团身份」 sits inside the top plaque, centred both ways (画板 7: plaque centre ≈ 19.7% down) */}
+          <div
+            className="intro-seq-item"
+            style={{
+              animationDelay: '180ms',
+              position: 'absolute',
+              left: '33%',
+              right: '33%',
+              top: '19.7%',
+              transform: 'translateY(-50%)',
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
+              fontSize: 'clamp(11px, 1.1cqw, 13px)',
+              letterSpacing: '0.12em',
+              color: '#4A3226',
+              fontWeight: 700,
+            }}
+          >
+            <span style={{ color: '#a07a48', fontWeight: 400 }}>饰 · </span>
+            {card.role}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(6px, 1.1vh, 10px)' }}>
+            <div className="intro-seq-item" style={{ animationDelay: '700ms', display: 'flex', gap: 12, alignItems: 'baseline' }}>
+              <span style={{ flex: 'none', width: 66, textAlign: 'right', fontSize: 12.5, letterSpacing: '0.06em', color: '#a07a48' }}>其人</span>
+              <span style={{ fontSize: 'clamp(13px, 1.28cqw, 15.5px)', lineHeight: 1.6, color: '#4A3226' }}>{card.who}</span>
             </div>
 
-            <div className="intro-seq-item" style={{ animationDelay: '700ms' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#8E4A57', letterSpacing: '0.1em' }}>其人 · 底细风声</div>
-              <div style={{ fontSize: 'clamp(13px, 1.28cqw, 15px)', lineHeight: 1.55, color: '#4A3226', marginTop: 2 }}>
-                {card.who}
-              </div>
-            </div>
+            <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, #c9a86a, transparent)' }} />
 
-            <div
-              className="intro-seq-item"
-              style={{
-                animationDelay: '1280ms',
-                background: 'rgba(231, 185, 180, 0.25)',
-                borderLeft: '3px solid #C9A35E',
-                padding: '7px 10px',
-                borderRadius: 4,
-              }}
-            >
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: '#6E5446' }}>{card.quote_by}说：</div>
-              <div style={{ fontSize: 'clamp(12.5px, 1.2cqw, 14.5px)', fontStyle: 'italic', color: '#4A3226', lineHeight: 1.5, marginTop: 2 }}>
-                「{card.quote}」
-              </div>
+            <div className="intro-seq-item" style={{ animationDelay: '1280ms', display: 'flex', gap: 12, alignItems: 'baseline' }}>
+              <span style={{ flex: 'none', width: 66, textAlign: 'right', fontSize: 12.5, letterSpacing: '0.06em', color: '#a07a48', whiteSpace: 'nowrap' }}>
+                {card.quote_by.endsWith('说') ? card.quote_by : `${card.quote_by}说`}
+              </span>
+              <span style={{ fontSize: 'clamp(12.5px, 1.2cqw, 14.5px)', color: '#6a4a3a', lineHeight: 1.6 }}>{card.quote}</span>
             </div>
           </div>
 
@@ -188,7 +189,7 @@ export const IntroCardOverlay: React.FC<IntroCardOverlayProps> = ({ card, config
               textAlign: 'center',
               fontSize: 11.5,
               color: '#8E4A57',
-              marginTop: 6,
+              marginTop: 4,
             }}
           >
             已收录《幕间手册》 · 点击任意处继续

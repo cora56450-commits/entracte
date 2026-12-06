@@ -208,41 +208,57 @@ export const GalleryModal: React.FC<GalleryModalProps> = ({ onClose }) => {
                     cursor: unlocked ? 'pointer' : 'default',
                   }}
                 >
+                  {/* 画板 16: k_letter2 small frame; thumbnail inset 36px left/right, 27px top/bottom
+                      on the 266×157 cell (13.5% / 17.2%), clear of the corner roses. */}
                   <div
                     style={{
+                      position: 'relative',
                       width: '100%',
-                      aspectRatio: '16 / 9',
-                      borderRadius: 6,
-                      border: unlocked ? '2px solid #C9A35E' : '1.5px solid rgba(168,128,63,0.45)',
-                      background: '#84746b',
-                      padding: 4,
-                      boxShadow: unlocked ? '0 6px 16px rgba(42,25,22,0.22)' : 'none',
+                      aspectRatio: '435 / 257',
+                      filter: unlocked ? 'drop-shadow(0 6px 12px rgba(42,25,22,0.22))' : 'none',
                     }}
                   >
-                    {unlocked ? (
-                      <img
-                        src={`./assets/cg/${cg.id}.png`}
-                        alt={cg.title}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 3, display: 'block' }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          borderRadius: 3,
-                          background: '#8c7d74',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#F7EEDF',
-                          fontSize: 13.5,
-                          letterSpacing: '0.1em',
-                        }}
-                      >
-                        尚未上演
-                      </div>
-                    )}
+                    <img
+                      src="./assets/ui/k/k_letter2.png"
+                      alt=""
+                      draggable={false}
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '13.5%',
+                        right: '13.5%',
+                        top: '17.2%',
+                        bottom: '17.2%',
+                        borderRadius: 3,
+                        overflow: 'hidden',
+                        background: '#8c7d74',
+                      }}
+                    >
+                      {unlocked ? (
+                        <img
+                          src={`./assets/cg/${cg.id}.png`}
+                          alt={cg.title}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#F7EEDF',
+                            fontSize: 13.5,
+                            letterSpacing: '0.3em',
+                          }}
+                        >
+                          尚未上演
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div
                     style={{

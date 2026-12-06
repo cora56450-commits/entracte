@@ -273,10 +273,12 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
           className="parchment-scroll"
           style={{
             position: 'absolute',
-            left: '9.6%',
-            right: '9.8%',
-            top: '30%',
-            bottom: '16%',
+            // Content area measured from dialog_frame.png: left flourish reaches 10.8% at the first
+            // text line, so keep >=12px clear (UI设计规范 rule 3).
+            left: '12.4%',
+            right: '12.4%',
+            top: '32%',
+            bottom: '20%',
             overflowY: 'auto',
             color: isHint ? '#8E4A57' : '#4A3226',
             fontSize: 'clamp(14px, 1.55cqw, 18.5px)',

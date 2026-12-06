@@ -3,6 +3,7 @@ import { GameState, SaveSlotData } from '../types/game';
 import { deleteSaveSlot, loadAllSaveSlots, SaveSlotId, saveToSlot } from '../engine/saveManager';
 import { KButton, KHeader, KNoteButton, KProportionalFrame } from './ui/RococoPrimitives';
 import { ConfirmModal } from './ConfirmModal';
+import { bgImageSrc } from '../engine/bgAsset';
 import { Trash2, X } from 'lucide-react';
 
 interface SaveLoadModalProps {
@@ -233,73 +234,84 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                 key={id}
                 kind="card"
                 style={{ width: '100%' }}
-                paddingOverride="20% 13% 13% 14%"
+                // Measured on k_card.png: top roses/bow end ~22% down, side border 3%, bottom corner
+                // roses from ~82% down leave only the centre band (27%-72% wide) clear to the border.
+                // Content starts at 画板 15's 78/345 and keeps 15% sides; the single action button sits
+                // in that clear centre band. (CSS % padding is relative to width.)
+                paddingOverride="29% 15% 16% 15%"
                 contentClassName="flex flex-col justify-between text-center"
               >
                 <div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: '#8E4A57', marginBottom: 6 }}>
+                  <div style={{ position: 'relative', fontSize: 13, letterSpacing: '0.2em', color: '#8E4A57', marginBottom: 4 }}>
                     {title}
+                    {data && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(id)}
+                        title="撕去这页"
+                        aria-label="撕去这页"
+                        style={{
+                          position: 'absolute',
+                          right: 0,
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          width: 20,
+                          height: 20,
+                          borderRadius: '50%',
+                          border: '1px solid rgba(168,128,63,0.45)',
+                          background: 'rgba(247,238,223,0.9)',
+                          color: '#8E4A57',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: 0,
+                        }}
+                      >
+                        <Trash2 size={11} />
+                      </button>
+                    )}
                   </div>
 
-                  {/* Mirror thumbnail */}
-                  <div
-                    style={{
-                      position: 'relative',
-                      width: 68,
-                      height: 86,
-                      margin: '0 auto 6px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 54,
-                        height: 68,
-                        borderRadius: '50%',
-                        overflow: 'hidden',
-                        background: '#2b1b1e',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      {data ? (
-                        <img
-                          src={`./assets/bg/${data.bg}.jpg`}
-                          alt={data.locationName}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
-                      ) : (
-                        <span style={{ fontSize: 11, color: '#C9A35E' }}>空页</span>
-                      )}
-                    </div>
+                  {/* Mirror thumbnail (画板 15): frame underneath, scene in an oval on the glass */}
+                  <div style={{ position: 'relative', width: 60, height: 79, margin: '0 auto 4px' }}>
                     <img
                       src="./assets/ui/k/mirror_frame_clean.png"
                       alt=""
                       draggable={false}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'contain',
-                        pointerEvents: 'none',
-                      }}
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
                     />
+                    {data && (
+                      <div
+                        aria-label={data.locationName}
+                        style={{
+                          position: 'absolute',
+                          // glass area of mirror_frame_clean.png, measured: 23–77% wide, 24–81% high
+                          left: '23%',
+                          top: '24%',
+                          width: '54%',
+                          height: '57%',
+                          borderRadius: '50%',
+                          overflow: 'hidden',
+                          background: '#000',
+                        }}
+                      >
+                        {bgImageSrc(data.bg) && (
+                          <img src={bgImageSrc(data.bg)!} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {data ? (
                     <div style={{ fontSize: 12, lineHeight: 1.45, color: '#4A3226' }}>
-                      <div style={{ fontWeight: 700 }}>
+                      <div style={{ fontWeight: 700, fontSize: 13 }}>
                         {data.dateLabel} · {data.slotLabel}
                       </div>
-                      <div style={{ color: '#6E5446' }}>{data.locationName}</div>
-                      <div style={{ color: '#6E5446', fontSize: 11.5 }}>
-                        {data.familyName} · 掌声 {data.clap}
+                      <div style={{ color: '#8a6a4a' }}>
+                        {data.locationName}　掌声 {data.clap}
                       </div>
-                      <div style={{ color: '#8C7466', fontSize: 10.5, marginTop: 2 }}>
+                      <div style={{ color: '#8C7466', fontSize: 10.5 }}>
                         {new Date(data.savedAt).toLocaleString('zh-CN', {
                           month: 'numeric',
                           day: 'numeric',
@@ -309,56 +321,34 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div style={{ fontSize: 12.5, color: '#8C7466', marginTop: 14 }}>
-                      这一页还是空白的
-                    </div>
+                    <div style={{ fontSize: 12.5, color: '#8C7466', marginTop: 8 }}>这一页还是空白的</div>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 6 }}>
-                  {canSaveHere && (
-                    <KButton
-                      type="button"
-                      variant="short-pink"
-                      minWidthPx={76}
-                      heightPx={30}
-                      onClick={() => handleSaveClick(id as 'slot1' | 'slot2' | 'slot3', numLabel)}
-                    >
-                      {data ? '覆写' : '写入'}
-                    </KButton>
-                  )}
-                  {canLoadHere && (
-                    <KButton
-                      type="button"
-                      variant={activeTab === 'load' ? 'short-pink' : 'short-cream'}
-                      minWidthPx={76}
-                      heightPx={30}
-                      onClick={() => handleLoadClick(data!)}
-                    >
-                      翻开
-                    </KButton>
-                  )}
-                  {data && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(id)}
-                      title="撕去这页"
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: '50%',
-                        border: '1px solid rgba(168,128,63,0.45)',
-                        background: 'rgba(247,238,223,0.9)',
-                        color: '#8E4A57',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
+                  {activeTab === 'save'
+                    ? canSaveHere && (
+                        <KButton
+                          type="button"
+                          variant="short-pink"
+                          minWidthPx={72}
+                          heightPx={26}
+                          onClick={() => handleSaveClick(id as 'slot1' | 'slot2' | 'slot3', numLabel)}
+                        >
+                          {data ? '覆写' : '写入'}
+                        </KButton>
+                      )
+                    : canLoadHere && (
+                        <KButton
+                          type="button"
+                          variant="short-pink"
+                          minWidthPx={72}
+                          heightPx={26}
+                          onClick={() => handleLoadClick(data!)}
+                        >
+                          翻开
+                        </KButton>
+                      )}
                 </div>
               </KProportionalFrame>
             );

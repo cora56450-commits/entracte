@@ -15,8 +15,9 @@ import {
 import { DEFAULT_CONFIG, loadRuntimeConfig } from './data/defaultConfig';
 import { getAct1Days, getAct1Fallback, getIntroCards } from './data/scriptLoader';
 import { drawTopicsForTalk } from './data/prompts';
-import { advanceScript, createInitialGameState, FAN_GESTURES } from './engine/interpreter';
+import { advanceScript, createInitialGameState, dismissIntroCard, FAN_GESTURES } from './engine/interpreter';
 import { applyStatExpression } from './engine/conditionEval';
+import { bgImageSrc } from './engine/bgAsset';
 import {
   hasAnySave,
   loadApiSettings,
@@ -473,15 +474,7 @@ export function App() {
 
   const handleDismissIntroCard = () => {
     if (!gameState || gameState.pendingIntroCards.length === 0) return;
-    const [dismissedId, ...rest] = gameState.pendingIntroCards;
-    const seen = gameState.seenIntroCards.includes(dismissedId)
-      ? gameState.seenIntroCards
-      : [...gameState.seenIntroCards, dismissedId];
-    commitState({
-      ...gameState,
-      seenIntroCards: seen,
-      pendingIntroCards: rest,
-    });
+    commitState(dismissIntroCard(gameState, days, config));
   };
 
   const handleRegisterSubmit = (profile: PlayerProfile) => {
@@ -905,17 +898,24 @@ export function App() {
             }}
           >
             {/* Scene Background OR Full-Bleed Real CG Image (cg01..cg09.png) */}
-            <img
-              src={gameState.cg ? `./assets/cg/${gameState.cg.id}.png` : `./assets/bg/${gameState.bg}.jpg`}
-              alt={gameState.cg ? gameState.cg.id : gameState.bg}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
+            {(() => {
+              const stageSrc = gameState.cg ? `./assets/cg/${gameState.cg.id}.png` : bgImageSrc(gameState.bg);
+              return stageSrc ? (
+                <img
+                  src={stageSrc}
+                  alt={gameState.cg ? gameState.cg.id : gameState.bg}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
+              ) : (
+                <div aria-hidden style={{ position: 'absolute', inset: 0, background: '#000' }} />
+              );
+            })()}
 
             {/* Stage Standing Portraits (hidden when full CG is shown unless debugAlign) */}
             {(!gameState.cg || debugAlign) && (

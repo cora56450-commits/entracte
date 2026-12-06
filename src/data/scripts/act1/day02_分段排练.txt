@@ -3,7 +3,7 @@
 
 ## 晨
 [slot morning]
-【提示】早上可以练功（提高天赋值，消耗精神），也可以去地图上找人。
+【提示】早上可以练功（提高才艺，消耗体力），也可以去地图上找人。
 [map open=aunt_apartment,backstage,theatre,gallery]
 
 ## 午后_开场
