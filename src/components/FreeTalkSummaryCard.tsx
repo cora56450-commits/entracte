@@ -119,19 +119,30 @@ export const FreeTalkSummaryCard: React.FC<Props> = ({ session, config, memo, on
             alignItems: 'center',
           }}
         >
+            {/* Placeholder title plaque drawn in CSS (Cora 12/07). When the title image is ready
+                (planned: ./assets/ui/titles/tt_jinyesuode.png, same family as tt_ye / tt_xiantan),
+                swap this block for an <img> of about 220px wide. */}
             <div
               style={{
-                fontSize: 22,
+                position: 'relative',
+                padding: '5px 34px 6px',
+                borderRadius: 999,
+                background: 'linear-gradient(180deg, #F9EEE6 0%, #EFD3CF 100%)',
+                border: '1.5px solid #B8924F',
+                boxShadow: 'inset 0 0 0 3px rgba(249, 238, 230, 0.9), inset 0 0 0 4px rgba(184, 146, 79, 0.55), 0 3px 8px rgba(74, 50, 38, 0.18)',
+                fontSize: 21,
                 fontWeight: 700,
                 letterSpacing: '0.3em',
                 color: '#4A3226',
                 fontFamily: "'Noto Serif SC', 'Songti SC', serif",
-                paddingLeft: '0.3em',
+                whiteSpace: 'nowrap',
               }}
             >
-              今夜所得
+              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: '#B8924F', letterSpacing: 0 }}>❦</span>
+              <span style={{ paddingLeft: '0.3em' }}>今夜所得</span>
+              <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%) scaleX(-1)', fontSize: 12, color: '#B8924F', letterSpacing: 0 }}>❦</span>
             </div>
-            <div style={{ fontSize: 12.5, color: '#8C7466', marginTop: 4, letterSpacing: '0.06em' }}>
+            <div style={{ fontSize: 12.5, color: '#8C7466', marginTop: 8, letterSpacing: '0.06em' }}>
               {locName} · 与{charName} · 烧了 {burned} 支蜡烛
             </div>
 

@@ -130,6 +130,8 @@ export interface GameConfig {
     morningTrainStaminaCost: number;
     morningRestStaminaGain: number;
     nightSleepStaminaGain: number;
+    /** Cora 12/07: a night talk eases the day a little (sleeping still gives the most). */
+    nightTalkStaminaGain?: number;
   };
   clapTiers: Array<{ min: number; max: number; label: string; desc: string }>;
   minigames: {
@@ -531,6 +533,8 @@ export interface GameState {
     /** He speaks first: the overlay asks the API for an opening line, falling back to openerFallback. */
     awaitingOpener?: boolean;
     openerFallback?: FreeTalkTurn[];
+    /** started from the night map: finishing it restores a little stamina */
+    nightTalk?: boolean;
   } | null;
 
   chainState: MinigameChainState | null;

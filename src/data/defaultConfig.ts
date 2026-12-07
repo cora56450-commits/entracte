@@ -38,7 +38,8 @@ export const DEFAULT_CONFIG: GameConfig = {
     "morningTrainTalentGain": 2,
     "morningTrainStaminaCost": 10,
     "morningRestStaminaGain": 20,
-    "nightSleepStaminaGain": 30
+    "nightSleepStaminaGain": 30,
+    "nightTalkStaminaGain": 5
   },
   "clapTiers": [
     { "min": 0, "max": 19, "label": "群舞", "desc": "第三排牧羊女群舞" },

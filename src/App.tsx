@@ -688,6 +688,7 @@ export function App() {
       freeTalkSession: {
         charId,
         location: locId,
+        nightTalk: baseState.activeSlot?.slot === 'night',
         turnsLeft: config.limits.freeTalkMaxTurns,
         maxTurns: config.limits.freeTalkMaxTurns,
         drawnTopics: topics.map((t) => `${t.id}::${t.label}`),
@@ -837,6 +838,9 @@ export function App() {
       [cid]: [...prevRecent, ...topicIds].slice(-6),
     };
 
+    const talkGain = finalSession.nightTalk
+      ? Math.max(0, Math.min(config.limits.statMax, gameState.stats.stamina + (config.limits.nightTalkStaminaGain ?? 5)) - gameState.stats.stamina)
+      : 0;
     const next: GameState = {
       ...gameState,
       freeTalkSession: null,
@@ -844,7 +848,11 @@ export function App() {
       memories: nextMemories,
       recentTopics: nextRecent,
       ip: finalSession.resumeIp,
+      stats: talkGain
+        ? { ...gameState.stats, stamina: gameState.stats.stamina + talkGain }
+        : gameState.stats,
     };
+    if (talkGain) flashToast(`聊了一会儿，心里松快些：体力 +${talkGain}`);
     commitState(advanceScript(next, days, config), { autoSave: true });
   };
 

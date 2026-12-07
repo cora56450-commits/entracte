@@ -114,13 +114,13 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
 
   return (
     <>
-      {/* Choices sit at the top centre of the stage (Cora 12/07): top edge ~y=90 of 720, at most
-          620px wide, so they never cover faces on the stage or a CG. */}
+      {/* Choices (Cora 12/07, option B): centred on screen, stacked upward from just above the
+          dialogue box — bottom edge ~y=450 of 720, so three rows span about y 330–450 (chest height). */}
       {choices && choices.length > 0 && (
         <div
           style={{
             position: 'absolute',
-            top: '12.5%',
+            bottom: '37.5%',
             left: '50%',
             transform: 'translateX(-50%)',
             width: 'min(620px, 90%)',
@@ -144,7 +144,6 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
-                  // compact rows: three choices end above a centre-stage lead's eyes (~y 215 of 720)
                   padding: '5px 18px',
                   lineHeight: 1.45,
                   borderRadius: 10,
