@@ -856,7 +856,7 @@ export const FreeTalkOverlay: React.FC<FreeTalkOverlayProps> = ({
       )}
 
       {/* Bottom Input Bar (k_inputbar 9-slice, inputs disabled while waiting) */}
-      <KInputbar style={{ position: 'relative', zIndex: 4 }}>
+      <KInputbar tabLabel="你说" style={{ position: 'relative', zIndex: 4, marginTop: 30 }}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -876,7 +876,6 @@ export const FreeTalkOverlay: React.FC<FreeTalkOverlayProps> = ({
               打扇语
             </KButton>
           )}
-          <span style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', color: '#4A3226' }}>你说：</span>
           <input
             className="rococo-input"
             value={input}

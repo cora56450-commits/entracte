@@ -954,7 +954,8 @@ export function App() {
             })()}
 
             {/* Stage Standing Portraits (hidden when full CG is shown unless debugAlign) */}
-            {(!gameState.cg || debugAlign) && (
+            {/* …and during free talk, where the overlay draws its own portrait (测试记录3 · 三-4: no ghost) */}
+            {((!gameState.cg && !gameState.freeTalkSession) || debugAlign) && (
               <StagePortraits
                 portraits={gameState.portraits}
                 activeSpeaker={gameState.recentLine?.speaker}
@@ -1358,7 +1359,16 @@ export function App() {
           dateLabel={`${gameState.dayMeta.date.slice(5).replace('-', '月')}日`}
           weekday={gameState.dayMeta.weekday}
           slotLabel={SLOT_TEXT[gameState.currentSlot] || '幕间'}
-          locationName={BG_NAMES[gameState.bg] || '凡尔赛宫'}
+          locationName={
+            // 测试记录3 · 三-9: on the schedule page / map the stage bg is stale, so name the page instead
+            gameState.activeSlot
+              ? gameState.showScheduleHub
+                ? '排期表前'
+                : '宫廷地图前'
+              : gameState.freeTalkSession
+              ? config.locations[gameState.freeTalkSession.location]?.name || '凡尔赛宫'
+              : BG_NAMES[gameState.bg] || '凡尔赛宫'
+          }
           disableSave={disableManualSave}
           onResume={() => setShowPauseMenu(false)}
           onOpenSave={() => setSaveModalState({ mode: 'save_or_load', tab: 'save' })}

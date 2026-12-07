@@ -450,7 +450,7 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
 
       {pendingResult && (
         <MinigameResultModal
-          title="练唱试音"
+          title={mode === 'scales' ? '冰廊音阶课' : '牧羊曲试唱'}
           result={pendingResult}
           partnerName="奥克塔夫"
           partnerQuote={

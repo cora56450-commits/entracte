@@ -138,11 +138,18 @@ export const KHeader: React.FC<{
  */
 export const KInputbar: React.FC<{
   compact?: boolean;
+  /** Draws the pink tab as its own piece with this label (board 003 「你说」) instead of letting the
+   *  9-slice smear the tab baked into k_inputbar.png (测试记录3 · 三-3). */
+  tabLabel?: string;
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
-}> = ({ compact = false, className = '', style, children }) => {
-  const asset = compact ? './assets/ui/k/k_inputbar2.png' : './assets/ui/k/k_inputbar.png';
+}> = ({ compact = false, tabLabel, className = '', style, children }) => {
+  const asset = compact
+    ? './assets/ui/k/k_inputbar2.png'
+    : tabLabel !== undefined
+    ? './assets/ui/k/k_inputbar_notab.png'
+    : './assets/ui/k/k_inputbar.png';
   return (
     <div
       className={`flex items-center ${className}`}
@@ -157,9 +164,34 @@ export const KInputbar: React.FC<{
         borderImageWidth: compact ? '12px 50px' : '14px 60px',
         borderImageRepeat: 'stretch',
         color: '#4A3226',
+        position: 'relative',
         ...style,
       }}
     >
+      {tabLabel !== undefined && !compact && (
+        <div
+          style={{
+            position: 'absolute',
+            left: -10,
+            top: -30,
+            width: 128,
+            height: 36,
+            backgroundImage: 'url("./assets/ui/k/k_inputbar_tab.png")',
+            backgroundSize: '100% 100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 15,
+            fontWeight: 700,
+            letterSpacing: '0.5em',
+            paddingLeft: '0.5em',
+            color: '#4A3226',
+            pointerEvents: 'none',
+          }}
+        >
+          {tabLabel}
+        </div>
+      )}
       {children}
     </div>
   );

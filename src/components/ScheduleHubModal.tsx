@@ -41,6 +41,16 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
   const afternoonDone = isNight;
   const latestRumor = state.rumors[0];
 
+  // 测试记录3 · 二-3: name tonight's places from the slot's open list, not a fixed sentence.
+  const nightNames =
+    state.activeSlot?.slot === 'night'
+      ? state.activeSlot.openLocations.map((l) => config.locations[l]?.name).filter((n): n is string => Boolean(n))
+      : [];
+  const nightPlacesLine =
+    nightNames.length >= 2
+      ? `掌灯以后，${nightNames.slice(0, -1).join('、')}与${nightNames[nightNames.length - 1]}还亮着烛火，可择一处闲谈。`
+      : '掌灯以后，宫里几处还亮着烛火，可择一处闲谈。';
+
   return (
     <div
       style={{
@@ -274,7 +284,7 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
                 }}
               >
                 {isNight
-                  ? '掌灯以后，北翼长廊、镜厅与牌局厅各自亮着烛火，可择一处闲谈。'
+                  ? nightPlacesLine
                   : '午后散场、烛火点起后方能出外闲谈或回房歇宿。'}
               </p>
             </div>

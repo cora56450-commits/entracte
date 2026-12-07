@@ -328,7 +328,7 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
 
       {pendingResult && (
         <MinigameResultModal
-          title="台步排演"
+          title={mode === 'solo' ? '夕阳第六拍' : '台步对拍'}
           result={pendingResult}
           partnerName="居伊"
           partnerQuote={

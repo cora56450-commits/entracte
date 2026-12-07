@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ActiveSlotState, FanGestureName, GameConfig, GameState, LocationId } from '../types/game';
-import { KButton, KNoteButton, KProportionalFrame, KTopbar } from './ui/RococoPrimitives';
+import { KButton, KNoteButton, KTopbar } from './ui/RococoPrimitives';
 import { ChevronLeft, ChevronRight, Shirt, Sparkles } from 'lucide-react';
 
 interface ScheduleMapViewProps {
@@ -458,11 +458,20 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
             }}
           >
             <div style={{ width: 'min(520px, 92vw)' }} onClick={(e) => e.stopPropagation()}>
-              <KProportionalFrame
-                kind="letter2"
-                style={{ width: '100%' }}
-                paddingOverride="11% 10% 10% 10%"
-                contentClassName="flex flex-col justify-between"
+              {/* 测试记录3 · 三-5: k_letter as a 9-slice (roses at 70%) so the card's height follows its content */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  color: '#4A3226',
+                  borderStyle: 'solid',
+                  borderColor: 'transparent',
+                  borderWidth: '62px 84px 58px',
+                  borderImageSource: 'url("./assets/ui/k/k_letter.png")',
+                  borderImageSlice: '100 120 100 120 fill',
+                  borderImageWidth: '70px 84px',
+                  borderImageRepeat: 'stretch',
+                }}
               >
                 <div>
                   {/* A6: the tag rides on the title row, next to the name rather than in the rose corner */}
@@ -477,7 +486,7 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
                   <div style={{ fontSize: 12.5, color: '#6E5446', marginTop: 4 }}>{selectedLocCfg.subtitle}</div>
 
                   {selectedChars.length > 0 ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 }}>
                       {selectedChars.map((cid) => {
                         const cCfg = config.portraits.characters[cid];
                         const done = state.talkedToday.includes(cid);
@@ -503,8 +512,8 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
                   )}
                 </div>
 
-                {/* A6: buttons indented 96px from each card edge (52px content padding + 44px) */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '8px 44px 0' }}>
+                {/* A6: buttons indented 96px from each card edge (84px border + 12px) */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '18px 12px 0' }}>
                   <KButton variant="short-cream" minWidthPx={78} heightPx={30} onClick={() => setSelectedLoc(null)}>
                     合上
                   </KButton>
@@ -517,7 +526,7 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
                     {selectedLocHasEvent ? '过去看看' : '独自过去看看'}
                   </KButton>
                 </div>
-              </KProportionalFrame>
+              </div>
             </div>
           </div>
         )}

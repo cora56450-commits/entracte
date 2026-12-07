@@ -37,6 +37,20 @@ const BAPTISTE_QUOTES: Record<'S' | 'A' | 'B' | 'C', string> = {
   C: '我在箱子底急得直敲木板……莫慌，先嚼颗杏仁糖润润嗓子。',
 };
 
+/** Fisher–Yates; reshuffles while the result still matches the original order (测试记录3 · 三-1). */
+export function shuffleAwayFromOriginal<T>(items: T[]): T[] {
+  const out = [...items];
+  if (out.length < 2) return out;
+  for (let tries = 0; tries < 12; tries++) {
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    if (out.some((v, i) => v !== items[i])) return out;
+  }
+  return [...out.slice(1), out[0]];
+}
+
 export const LinesMinigame: React.FC<LinesMinigameProps> = ({
   level,
   mode,
@@ -74,14 +88,14 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
     if (isPrompter) {
       const targetChunk = curSentence.chunks[1] || curSentence.chunks[0];
       const pool = PROMPTER_OPTIONS[roundIdx % PROMPTER_OPTIONS.length].filter((s) => !s.includes(targetChunk.slice(0, 4)));
-      const opts = [curSentence.chunks.join(''), pool[0], pool[1]].sort(() => Math.random() - 0.5);
+      const opts = shuffleAwayFromOriginal([curSentence.chunks.join(''), pool[0], pool[1]]);
       setShuffled(opts);
       setPhase('answer');
       setCountdown(answerLimit);
     } else {
       setPhase('memorize');
       setCountdown(memSeconds);
-      setShuffled([...curSentence.chunks].sort(() => Math.random() - 0.5));
+      setShuffled(shuffleAwayFromOriginal(curSentence.chunks));
     }
   }, [roundIdx, isPrompter]);
 
@@ -215,10 +229,34 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
           <div style={{ fontSize: 12.5, color: '#6E5446', fontStyle: 'italic' }}>{curSentence.partnerCue}</div>
 
           {phase === 'memorize' ? (
-            <div style={{ position: 'relative', width: 'min(420px, 95%)', minHeight: 160, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+            // book_open.png is 571×290 with the paper spanning x 39–525: fixed ratio, text kept 24px inside
+            // the paper, and chunks never split mid-word (测试记录3 · 三-2).
+            <div style={{ position: 'relative', width: 'min(440px, 95%)', aspectRatio: '571 / 290' }}>
               <img src="./assets/ui/parts/book_open.png" alt="剧本" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
-              <div style={{ position: 'relative', zIndex: 2, fontSize: 17, fontWeight: 700, textAlign: 'center', lineHeight: 1.75, padding: '0 24px' }}>
-                {curSentence.chunks.join('')}
+              <div
+                style={{
+                  position: 'absolute',
+                  zIndex: 2,
+                  left: 'calc(6.8% + 24px)',
+                  right: 'calc(8% + 24px)',
+                  top: '14%',
+                  bottom: '16%',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  fontWeight: 700,
+                  lineHeight: 1.7,
+                  fontSize: (() => {
+                    const n = curSentence.chunks.join('').length;
+                    return n > 30 ? 14 : n > 20 ? 15.5 : 17;
+                  })(),
+                }}
+              >
+                {curSentence.chunks.map((c, i) => (
+                  <span key={i} style={{ whiteSpace: 'nowrap' }}>{c}</span>
+                ))}
               </div>
             </div>
           ) : (
@@ -319,7 +357,7 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
 
       {pendingResult && (
         <MinigameResultModal
-          title={isPrompter ? '提词救援' : '背词顺本'}
+          title={isPrompter ? '提词箱应急救词' : '翻书拼句'}
           result={pendingResult}
           partnerName="巴蒂斯特"
           partnerQuote={BAPTISTE_QUOTES[pendingResult.grade as 'S' | 'A' | 'B' | 'C'] || BAPTISTE_QUOTES.B}

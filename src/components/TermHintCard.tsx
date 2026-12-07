@@ -68,7 +68,7 @@ export function termEntry(key: string, state: GameState, config: GameConfig): Te
     case 'wardrobe':
       return {
         by: `${hortense}用扇子点了点衣橱`,
-        lines: ['「我的小朋友，「已穿几次」可是有人数着的。', `同一件裙子在夜里穿上${'零一二三四五六七八九十'[config.limits.wardrobeRepeatLimit] || config.limits.wardrobeRepeatLimit}回，宫里就有人编顺口溜，掌声也要掉的。隔几晚换个样子吧。」`],
+        lines: ['「我的小朋友，『已穿几次』可是有人数着的。', `同一件裙子在夜里穿上${'零一二三四五六七八九十'[config.limits.wardrobeRepeatLimit] || config.limits.wardrobeRepeatLimit}回，宫里就有人编顺口溜，掌声也要掉的。隔几晚换个样子吧。」`],
       };
     default:
       return null;

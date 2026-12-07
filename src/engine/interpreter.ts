@@ -187,6 +187,52 @@ export function createInitialGameState(config: GameConfig, day1: ParsedDayScript
   };
 }
 
+/**
+ * Who is where in a free slot. Each person gets ONE place per slot (测试记录3 · 二-2): every person has an
+ * ordered list of preferred places for that day/slot and stands at the first one that is open today.
+ * Each location's list is then derived from that, so nobody can appear in two places at once.
+ */
+export function getCharacterPlacementsForSlot(
+  dayIndex: number,
+  slot: 'morning' | 'night',
+  openLocations: LocationId[]
+): Record<string, LocationId> {
+  const open = new Set(openLocations);
+  const prefs: Array<[string, LocationId[]]> = [];
+  const d = dayIndex;
+
+  if (d === 1 && slot === 'night') {
+    prefs.push(['aunt_boirose', ['aunt_apartment']], ['ninon', ['aunt_apartment']], ['lucien', ['backstage']]);
+  } else if (slot === 'morning') {
+    prefs.push(
+      ['aunt_boirose', ['aunt_apartment', 'card_room']],
+      ['ninon', ['aunt_apartment']],
+      ['lucien', ['hall_of_mirrors', ...(d % 2 === 0 ? (['backstage', 'gallery'] as LocationId[]) : (['gallery', 'backstage'] as LocationId[]))]],
+      ['hortense', ['backstage']],
+      ['baptiste', d % 2 === 0 ? ['theatre', 'backstage'] : ['backstage', 'theatre']],
+      ['octave', ['theatre']],
+      ['guy', ['gallery']]
+    );
+  } else {
+    prefs.push(
+      ['aunt_boirose', d === 5 ? ['card_room', 'aunt_apartment'] : ['aunt_apartment']],
+      ['ninon', ['aunt_apartment']],
+      ['guy', d === 4 ? ['backstage'] : d >= 6 ? ['theatre', 'gallery'] : ['gallery']],
+      ['octave', d >= 6 ? ['theatre', 'backstage'] : d === 4 ? ['hall_of_mirrors', 'theatre'] : ['backstage', 'hall_of_mirrors']],
+      ['hortense', d === 4 ? ['theatre'] : d >= 6 ? ['backstage'] : ['backstage', 'theatre']],
+      ['baptiste', d >= 6 ? [] : ['theatre']],
+      ['lucien', d === 5 ? ['card_room', 'hall_of_mirrors', 'gallery'] : ['hall_of_mirrors', 'gallery']]
+    );
+  }
+
+  const placed: Record<string, LocationId> = {};
+  for (const [charId, places] of prefs) {
+    const loc = places.find((p) => open.has(p));
+    if (loc) placed[charId] = loc;
+  }
+  return placed;
+}
+
 export function getPresentCharactersForSlot(
   dayIndex: number,
   slot: 'morning' | 'night',
@@ -194,31 +240,8 @@ export function getPresentCharactersForSlot(
 ): Record<string, string[]> {
   const map: Record<string, string[]> = {};
   for (const loc of openLocations) map[loc] = [];
-
-  if (dayIndex === 1 && slot === 'night') {
-    if (map.aunt_apartment) map.aunt_apartment = ['aunt_boirose', 'ninon'];
-    if (map.backstage) map.backstage = ['lucien'];
-    return map;
-  }
-
-  if (slot === 'morning') {
-    if (map.aunt_apartment) map.aunt_apartment = ['aunt_boirose', 'ninon'];
-    if (map.backstage) map.backstage = dayIndex % 2 === 0 ? ['lucien', 'hortense'] : ['hortense', 'baptiste'];
-    if (map.theatre) map.theatre = ['octave', 'baptiste'];
-    if (map.gallery) map.gallery = dayIndex % 2 === 0 ? ['guy'] : ['lucien', 'guy'];
-    if (map.card_room) map.card_room = ['aunt_boirose'];
-    if (map.hall_of_mirrors) map.hall_of_mirrors = ['lucien'];
-  } else {
-    if (map.aunt_apartment) map.aunt_apartment = ['aunt_boirose', 'ninon'];
-    if (map.backstage) {
-      map.backstage = dayIndex === 4 ? ['guy'] : ['octave', 'hortense'];
-    }
-    if (map.theatre) map.theatre = dayIndex >= 6 ? ['guy', 'octave'] : ['hortense', 'baptiste'];
-    if (map.gallery) map.gallery = ['guy', 'lucien'];
-    if (map.card_room) map.card_room = dayIndex === 5 ? ['aunt_boirose', 'lucien'] : [];
-    if (map.hall_of_mirrors) map.hall_of_mirrors = ['lucien', 'octave'];
-  }
-
+  const placed = getCharacterPlacementsForSlot(dayIndex, slot, openLocations);
+  for (const [charId, loc] of Object.entries(placed)) map[loc].push(charId);
   return map;
 }
 
@@ -494,11 +517,22 @@ export function advanceScript(
 
       case 'choice': {
         const ctxLabel = state.currentLabel || 'start';
+        // A quiz (a choice right after [fan_quiz]) never shows 「选过 ✓」: that would give the answer away
+        // on a replay (测试记录3 · 三-6). Such options carry no choiceKey, so they are neither marked nor tracked.
+        let isQuiz = false;
+        for (let back = state.ip - 1; back >= 0; back--) {
+          const prev = day.nodes[back];
+          if (prev.type === 'fan_quiz') {
+            isQuiz = true;
+            break;
+          }
+          if (prev.type === 'choice' || prev.type === 'label') break;
+        }
         const visible = node.options
           .filter((opt) => !opt.require || evaluateCondition(opt.require, state))
           .map((opt, idx) => ({
             ...opt,
-            choiceKey: `${day.fileName}:${ctxLabel}:${opt.originalIndex ?? idx}`,
+            choiceKey: isQuiz ? undefined : `${day.fileName}:${ctxLabel}:${opt.originalIndex ?? idx}`,
           }));
         state.pendingChoice = visible;
         // Keep the line that led into the choice in the dialogue box instead of an empty
