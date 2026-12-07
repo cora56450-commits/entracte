@@ -257,6 +257,10 @@ export interface FreeTalkTurn {
   thought?: string;
   deltaSummary?: string;
   isFallback?: boolean;
+  /** Stat change this NPC reply caused (after session clamping); used by the floating note and 今夜所得 card. */
+  delta?: { trust?: number; special?: number; affection?: number };
+  /** The 【块2b】 farewell line closing the talk. */
+  isFarewell?: boolean;
 }
 
 export interface DayMeta {
@@ -524,6 +528,9 @@ export interface GameState {
     ended: boolean;
     endReason?: string;
     resumeIp: number;
+    /** He speaks first: the overlay asks the API for an opening line, falling back to openerFallback. */
+    awaitingOpener?: boolean;
+    openerFallback?: FreeTalkTurn[];
   } | null;
 
   chainState: MinigameChainState | null;

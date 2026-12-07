@@ -15,6 +15,8 @@ interface ScheduleMapViewProps {
   onPeekFanGesture: (gesture: FanGestureName) => void;
 }
 
+const MAP_PLACEHOLDER = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAYAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDuBfDncAMe9O+1PgHaMfWs9mjgZiCGY9ABkCpI2E8eQxAPU4I/KsbrY2aZd+1N2QH8aja+cLxGue4JNReWpGBITxjgVEtuXOIzn3HalJpbBFX3LX20AjcmCelON4QpJVRjrk1SMDxnBz+Jx+VCws77CMsT0alzeRVl3L4vkwu4EB+hHNLHexSFhkrj1HaqItVjlUzEIADwDzTpo4YQHSQux6DjkUXbYNJFx7uMDvRWfIfKbcm3AAIYqDwfXNFDa6gosYBbyRGWdkwWBGB94irSyRyEDeM5z83GPQD9TRRV8qM+ZkwgZ1LBQ+OBkHikhDidfnDFs8e35fSiijlQuYluWQR/OyAg85AbFVbTybmaRcB9h6gYoopuK2BSZa+yQZ+5j8SKiks289PLC+X3Dc80UVnYu5BqFtH5RM6nevQ54oooq+VPclza2P/Z';
+
 export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
   state,
   slotState,
@@ -34,6 +36,8 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
     moved: false,
   });
   const [selectedLoc, setSelectedLoc] = useState<LocationId | null>(null);
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const [wardrobeOpen, setWardrobeOpen] = useState(false);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = scrollContainerRef.current;
@@ -92,7 +96,7 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
       }}
     >
       {/* Top Bar (k_topbar + tt_qunali + outfit selector) */}
-      <KTopbar slim>
+      <KTopbar slim style={{ height: 54, position: 'relative', zIndex: 30 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {onBackToHub && (
             <KButton variant="short-cream" minWidthPx={76} heightPx={28} style={{ fontSize: 12 }} onClick={onBackToHub}>
@@ -118,23 +122,76 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
             </KButton>
           )}
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12 }}>
-            <Shirt size={14} color="#8E4A57" />
-            <select
-              className="rococo-select"
-              value={state.currentOutfitId}
-              onChange={(e) => onSelectOutfit(e.target.value)}
-              style={{ width: 'auto', padding: '3px 8px', fontSize: 12 }}
+          {/* A10: wardrobe is a plaque button that opens a panel, not a system <select> */}
+          <div style={{ position: 'relative' }}>
+            <KButton
+              variant={wardrobeOpen ? 'long-pink' : 'long-cream'}
+              minWidthPx={196}
+              heightPx={32}
+              style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}
               title={currentOutfit?.description}
+              onClick={() => setWardrobeOpen((v) => !v)}
             >
-              {state.wardrobe
-                .filter((w) => w.owned)
-                .map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}（已穿{o.usedCountAct1}次）
-                  </option>
-                ))}
-            </select>
+              <Shirt size={13} color="#8E4A57" style={{ marginRight: 4 }} />
+              衣橱 · {currentOutfit?.name || '未选'}
+            </KButton>
+            {wardrobeOpen && (
+              <div
+                className="modal-animate"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 10px)',
+                  right: 0,
+                  width: 300,
+                  zIndex: 40,
+                  padding: '12px 14px',
+                  borderRadius: 10,
+                  background: 'rgba(247, 238, 223, 0.98)',
+                  border: '1.5px solid #C9A35E',
+                  boxShadow: '0 10px 26px rgba(0,0,0,0.45)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <div style={{ fontSize: 12, color: '#a07a48', letterSpacing: '0.1em', marginBottom: 2 }}>
+                  今夜穿哪一身（同一身穿满 {config.limits.wardrobeRepeatLimit} 次会被议论）
+                </div>
+                {state.wardrobe
+                  .filter((w) => w.owned)
+                  .map((o) => {
+                    const active = o.id === state.currentOutfitId;
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectOutfit(o.id);
+                          setWardrobeOpen(false);
+                        }}
+                        style={{
+                          textAlign: 'left',
+                          padding: '7px 10px',
+                          borderRadius: 7,
+                          border: active ? '1.5px solid #8E4A57' : '1px solid rgba(168,128,63,0.45)',
+                          background: active ? 'rgba(231,185,180,0.5)' : '#FFFCF5',
+                          cursor: 'pointer',
+                          color: '#4A3226',
+                          fontFamily: 'inherit',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700 }}>
+                          <span>{o.name}</span>
+                          <span style={{ fontSize: 11.5, fontWeight: 500, color: o.usedCountAct1 >= config.limits.wardrobeRepeatLimit - 1 ? '#8E4A57' : '#8C7466' }}>
+                            已穿 {o.usedCountAct1} 次
+                          </span>
+                        </div>
+                        {o.description && <div style={{ fontSize: 11.5, color: '#6E5446', marginTop: 2, lineHeight: 1.45 }}>{o.description}</div>}
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
           </div>
         </div>
       </KTopbar>
@@ -232,11 +289,35 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
               flexShrink: 0,
             }}
           >
+            {/* Blurred 72px placeholder shows while the 1.2 MB map streams in */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: `url("${MAP_PLACEHOLDER}")`,
+                backgroundSize: 'cover',
+                filter: 'blur(8px)',
+                transform: 'scale(1.02)',
+              }}
+            />
             <img
               src="./assets/ui/parts/map_noband.jpg"
               alt="凡尔赛北翼与小剧场地图"
               draggable={false}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              onLoad={() => setMapLoaded(true)}
+              ref={(el) => {
+                if (el && el.complete && el.naturalWidth > 0 && !mapLoaded) setMapLoaded(true);
+              }}
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+                opacity: mapLoaded ? 1 : 0,
+                transition: 'opacity 0.45s ease',
+              }}
             />
 
             {slotState.openLocations.map((locId) => {
@@ -384,7 +465,8 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
                 contentClassName="flex flex-col justify-between"
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  {/* A6: the tag rides on the title row, next to the name rather than in the rose corner */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ fontSize: 18, fontWeight: 700, color: '#4A3226' }}>{selectedLocCfg.name}</span>
                     {selectedLocHasEvent && (
                       <KNoteButton color="pink" style={{ minHeight: 26, cursor: 'default' }}>
@@ -421,7 +503,8 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
                   )}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                {/* A6: buttons indented 96px from each card edge (52px content padding + 44px) */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '8px 44px 0' }}>
                   <KButton variant="short-cream" minWidthPx={78} heightPx={30} onClick={() => setSelectedLoc(null)}>
                     合上
                   </KButton>
@@ -431,7 +514,7 @@ export const ScheduleMapView: React.FC<ScheduleMapViewProps> = ({
                     heightPx={34}
                     onClick={() => onSelectLocation(selectedLoc)}
                   >
-                    {selectedLocHasEvent ? '前去触发此处事件' : '独自过去看看'}
+                    {selectedLocHasEvent ? '过去看看' : '独自过去看看'}
                   </KButton>
                 </div>
               </KProportionalFrame>

@@ -43,19 +43,37 @@ export const MinigameResultModal: React.FC<MinigameResultModalProps> = ({
         padding: 16,
       }}
     >
-      <div style={{ width: 'min(480px, 92vw)' }}>
+      <div style={{ width: 'min(520px, 92vw)' }}>
         <KProportionalFrame
           kind="playbill2"
           style={{ width: '100%' }}
-          paddingOverride="13% 12% 11% 12%"
+          // k_playbill2: the top plaque is centred ~19.7% down and the drape ends ~34% down,
+          // so the title goes inside the plaque and the grade + seal start below the drape.
+          paddingOverride="29% 13% 10.5% 13%"
           contentClassName="flex flex-col items-center justify-between text-center"
         >
+          <div
+            style={{
+              position: 'absolute',
+              left: '30%',
+              right: '30%',
+              top: '19.7%',
+              transform: 'translateY(-50%)',
+              whiteSpace: 'nowrap',
+              textAlign: 'center',
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#8E4A57',
+              letterSpacing: '0.1em',
+            }}
+          >
+            {title} · 结算
+          </div>
           <div>
-            <div style={{ fontSize: 13.5, fontWeight: 700, color: '#8E4A57', letterSpacing: '0.1em' }}>{title} · 结算</div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 8 }}>
-              <img src={sealSrc} alt={`评级 ${result.grade}`} style={{ width: 64, height: 64, objectFit: 'contain' }} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+              <img src={sealSrc} alt={`评级 ${result.grade}`} style={{ width: 56, height: 56, objectFit: 'contain' }} />
               <div style={{ textAlign: 'left', color: '#4A3226' }}>
-                <div style={{ fontSize: 22, fontWeight: 800 }}>评级：{result.grade}</div>
+                <div style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.3 }}>评级：{result.grade}</div>
                 {typeof result.percent === 'number' && (
                   <div style={{ fontSize: 13, color: '#6E5446' }}>完成度：{result.percent}%</div>
                 )}
@@ -74,8 +92,8 @@ export const MinigameResultModal: React.FC<MinigameResultModalProps> = ({
 
             <div
               style={{
-                marginTop: 10,
-                padding: '8px 12px',
+                marginTop: 8,
+                padding: '6px 12px',
                 borderRadius: 6,
                 background: 'rgba(247,238,223,0.9)',
                 borderLeft: '3px solid #C9A35E',

@@ -228,6 +228,51 @@ export async function requestFreeTalkTurn(
   return null;
 }
 
+export interface FarewellAIResponse {
+  speech: string;
+  action: string;
+  mood: MoodName;
+  memo: string;
+}
+
+/** 【块2b】送别：玩家点「告辞」时调用一次，不扣蜡烛。返回送别句 + 回忆簿 memo。 */
+export async function requestFarewell(
+  settings: ApiSettings,
+  charId: string,
+  location: LocationId,
+  drawnTopicLabels: string[],
+  history: FreeTalkTurn[],
+  state: GameState,
+  config: GameConfig,
+  timeoutMs = 16000
+): Promise<FarewellAIResponse | null> {
+  if (!settings.apiKey.trim()) return null;
+  const systemPrompt = buildFreeTalkSystemPrompt(charId, location, 0, drawnTopicLabels, state, config, 'farewell');
+  const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
+    { role: 'system', content: systemPrompt },
+  ];
+  for (const h of history.slice(-12)) {
+    if (h.speaker === 'player') messages.push({ role: 'user', content: h.text });
+    else if (h.speaker === 'npc')
+      messages.push({ role: 'assistant', content: JSON.stringify({ speech: h.text, action: h.action || '' }) });
+  }
+  messages.push({ role: 'user', content: '（玩家行礼告辞）' });
+  try {
+    const raw = await callChatCompletion(settings, messages, timeoutMs, 200);
+    const parsed = extractJsonObject(raw);
+    if (!parsed || typeof parsed.speech !== 'string' || !parsed.speech.trim()) return null;
+    const moodCandidate = String(parsed.mood || '平静') as MoodName;
+    return {
+      speech: parsed.speech.trim().slice(0, 60),
+      action: typeof parsed.action === 'string' ? parsed.action.trim().slice(0, 45) : '',
+      mood: VALID_MOODS.has(moodCandidate) ? moodCandidate : '平静',
+      memo: typeof parsed.memo === 'string' ? parsed.memo.trim().slice(0, 45) : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function requestMemorySummary(
   settings: ApiSettings,
   charName: string,

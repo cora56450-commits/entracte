@@ -318,3 +318,15 @@ body,
     transition: none;
   }
 }
+
+/* 闲谈：数值变化时浮出的剧情化说明（测试记录2 · B1） */
+@keyframes statNoteFloat {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  10% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; transform: translate(-50%, -4px); }
+  100% { opacity: 0; transform: translate(-50%, -14px); }
+}
+.stat-note-float {
+  animation: statNoteFloat 4.2s ease forwards;
+  pointer-events: none;
+}

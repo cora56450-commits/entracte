@@ -62,32 +62,25 @@ export const StageChrome: React.FC<StageChromeProps> = ({
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 13 }}>
-            <span title="掌声" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <img src="./assets/ui/parts/icon_clap.png" alt="掌声" style={{ width: 17, height: 17 }} />
-              <strong style={{ color: '#8E4A57' }}>{state.stats.clap}</strong>
-            </span>
-            <span
-              title="体力"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                color: lowStamina ? '#8E4A57' : '#4A3226',
-              }}
-            >
-              <img src="./assets/ui/parts/icon_candle.png" alt="体力" style={{ width: 17, height: 17 }} />
-              <strong>{state.stats.stamina}</strong>
-              {lowStamina && <span style={{ fontSize: 11 }}>（困）</span>}
-            </span>
-            <span title="才艺" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <img src="./assets/ui/parts/icon_scroll.png" alt="才艺" style={{ width: 17, height: 17 }} />
-              <strong>{state.stats.talent}</strong>
-            </span>
-            <span title="钱袋路易" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <img src="./assets/ui/parts/icon_purse.png" alt="路易" style={{ width: 17, height: 17 }} />
-              <strong>{state.stats.money}</strong>
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 13 }}>
+            {/* A8: 20px icons (full-colour medallions, so not recoloured) plus a dark-brown name for each stat */}
+            {[
+              { key: 'clap', label: '掌声', icon: 'icon_clap', value: state.stats.clap, color: '#8E4A57' },
+              { key: 'stamina', label: '体力', icon: 'icon_candle', value: state.stats.stamina, color: lowStamina ? '#8E4A57' : '#4A3226' },
+              { key: 'talent', label: '才艺', icon: 'icon_scroll', value: state.stats.talent, color: '#4A3226' },
+              { key: 'money', label: '路易', icon: 'icon_purse', value: state.stats.money, color: '#4A3226' },
+            ].map((st) => (
+              <span
+                key={st.key}
+                title={st.key === 'money' ? '钱袋（金路易）' : st.label}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: st.color, whiteSpace: 'nowrap' }}
+              >
+                <img src={`./assets/ui/parts/${st.icon}.png`} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
+                <span style={{ fontSize: 12.5, color: '#4A3226', fontWeight: 600 }}>{st.label}</span>
+                <strong>{st.value}</strong>
+                {st.key === 'stamina' && lowStamina && <span style={{ fontSize: 11 }}>（困）</span>}
+              </span>
+            ))}
 
             <KButton
               variant="short-cream"
@@ -202,9 +195,10 @@ export const StageChrome: React.FC<StageChromeProps> = ({
             alt={state.profile.firstName}
             draggable={false}
             style={{
-              width: '132%',
+              // 画板 2: only head to chest shows in the mirror
+              width: '222%',
               height: 'auto',
-              transform: 'translate(-12%, -3%)',
+              transform: 'translate(-29%, -2%)',
               objectFit: 'cover',
               display: 'block',
             }}

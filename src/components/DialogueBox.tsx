@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChoiceOption } from '../types/game';
-import { KButton } from './ui/RococoPrimitives';
+import { KButton, KProportionalFrame } from './ui/RococoPrimitives';
 
 interface DialogueBoxProps {
   speaker: string;
@@ -22,6 +22,8 @@ interface DialogueBoxProps {
   onOpenHandbook: () => void;
   onAdvance: () => void;
   onChoose: (option: ChoiceOption) => void;
+  /** a CG is on screen: choices go slightly translucent */
+  overCg?: boolean;
 }
 
 export const DialogueBox: React.FC<DialogueBoxProps> = ({
@@ -44,6 +46,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
   onOpenHandbook,
   onAdvance,
   onChoose,
+  overCg = false,
 }) => {
   const [visibleChars, setVisibleChars] = useState(text.length);
 
@@ -110,30 +113,23 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
   const displayedText = text.slice(0, visibleChars);
 
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: '55.7%',
-        transform: 'translateX(-50%)',
-        bottom: '2.2%',
-        width: 'min(76cqw, 92%)',
-        zIndex: 35,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        pointerEvents: 'none',
-      }}
-    >
-      {/* Choice buttons stacked cleanly above the frame */}
+    <>
+      {/* Choices sit at the top centre of the stage (Cora 12/07): top edge ~y=90 of 720, at most
+          620px wide, so they never cover faces on the stage or a CG. */}
       {choices && choices.length > 0 && (
         <div
           style={{
-            width: 'min(82%, 620px)',
+            position: 'absolute',
+            top: '12.5%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 'min(620px, 90%)',
+            zIndex: 36,
             display: 'flex',
             flexDirection: 'column',
-            gap: 7,
-            marginBottom: 10,
+            gap: 5,
             pointerEvents: 'auto',
+            opacity: overCg ? 0.9 : 1,
           }}
         >
           {choices.map((opt, idx) => {
@@ -148,7 +144,9 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
-                  padding: '9px 18px',
+                  // compact rows: three choices end above a centre-stage lead's eyes (~y 215 of 720)
+                  padding: '5px 18px',
+                  lineHeight: 1.45,
                   borderRadius: 10,
                   background: opt.text.includes('打扇语')
                     ? 'linear-gradient(180deg, rgba(247, 238, 223, 0.96) 0%, rgba(231, 185, 180, 0.94) 100%)'
@@ -193,6 +191,56 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
         </div>
       )}
 
+    {/* B6: 【提示】 is the game talking, not a character: its own parchment card, no nameplate */}
+    {isHint && text && (
+      <div
+        onClick={handleBoxClick}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 'calc(2.2% + 36px)',
+          zIndex: 35,
+          display: 'flex',
+          justifyContent: 'center',
+          pointerEvents: 'none',
+        }}
+      >
+        {/* centring lives on the wrapper: modal-animate animates transform */}
+        <div
+          className="modal-animate"
+          style={{
+            width: 'min(460px, 60%)',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            filter: 'drop-shadow(0 12px 28px rgba(14, 8, 10, 0.55))',
+          }}
+        >
+        <KProportionalFrame kind="letter2" style={{ width: '100%' }} paddingOverride="13% 14% 11% 14%" contentClassName="flex flex-col items-center justify-center text-center">
+          <div style={{ fontSize: 12.5, letterSpacing: '0.4em', color: '#a07a48', marginBottom: 8, paddingLeft: '0.4em' }}>· 提 示 ·</div>
+          <div style={{ fontSize: 15, lineHeight: 1.7, color: '#4A3226' }}>{displayedText}</div>
+          <div style={{ fontSize: 11.5, color: '#8E4A57', marginTop: 10 }}>点击继续 ▸</div>
+        </KProportionalFrame>
+        </div>
+      </div>
+    )}
+
+    {/* A choice with no line before it: show only the choices, not an empty 「舞台旁白」 frame */}
+    {!isHint && (text || !(choices && choices.length > 0)) && (
+    <div
+      style={{
+        position: 'absolute',
+        left: '55.7%',
+        transform: 'translateX(-50%)',
+        bottom: 'calc(2.2% + 36px)',
+        width: 'min(76cqw, 92%)',
+        zIndex: 35,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        pointerEvents: 'none',
+      }}
+    >
       {/* Sound effect tag */}
       {se && (
         <div
@@ -243,10 +291,11 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
         <div
           style={{
             position: 'absolute',
-            left: '12.2%',
-            width: '21.5%',
-            top: '6.8%',
-            height: '19.5%',
+            // Pink cartouche interior measured on dialog_frame.png: x 290–520, y 32–100 of 1610×355.
+            left: '18.1%',
+            width: '14.2%',
+            top: '9%',
+            height: '19.2%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -264,7 +313,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
               textOverflow: 'ellipsis',
             }}
           >
-            {isHint ? '提示' : isNarration || !speaker || speaker === '旁白' ? '舞台旁白' : speaker}
+            {isNarration || !speaker || speaker === '旁白' ? '舞台旁白' : speaker}
           </span>
         </div>
 
@@ -296,7 +345,8 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
           style={{
             position: 'absolute',
             right: '9%',
-            bottom: '-6%',
+            // 12px above the screen bottom: the frame itself sits 2.2% + 36px up.
+            bottom: 'calc(-24px - 1.24cqw)', // stage is 16:9, so 2.2% of height = 1.24cqw
             display: 'flex',
             alignItems: 'center',
             gap: 5,
@@ -304,39 +354,39 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
             zIndex: 5,
           }}
         >
-          <KButton variant="short-cream" minWidthPx={54} heightPx={26} style={{ fontSize: 12, padding: '0 10px' }} onClick={onOpenFanModal}>
+          <KButton variant="short-cream" minWidthPx={64} heightPx={32} style={{ fontSize: 14, padding: '0 12px' }} onClick={onOpenFanModal}>
             扇语
           </KButton>
           <KButton
             variant={autoPlay ? 'short-pink' : 'short-cream'}
-            minWidthPx={54}
-            heightPx={26}
-            style={{ fontSize: 12, padding: '0 10px' }}
+            minWidthPx={64}
+            heightPx={32}
+            style={{ fontSize: 14, padding: '0 12px' }}
             onClick={onToggleAuto}
           >
             {autoPlay ? '自动中' : '自动'}
           </KButton>
           <KButton
             variant={fastForward ? 'short-pink' : 'short-cream'}
-            minWidthPx={54}
-            heightPx={26}
-            style={{ fontSize: 12, padding: '0 10px' }}
+            minWidthPx={64}
+            heightPx={32}
+            style={{ fontSize: 14, padding: '0 12px' }}
             title="按住 Ctrl 或点击切换快进"
             onClick={onToggleFastForward}
           >
             {fastForward ? '快进中' : '快进'}
           </KButton>
-          <KButton variant="short-cream" minWidthPx={54} heightPx={26} style={{ fontSize: 12, padding: '0 10px' }} onClick={onOpenLog}>
+          <KButton variant="short-cream" minWidthPx={64} heightPx={32} style={{ fontSize: 14, padding: '0 12px' }} onClick={onOpenLog}>
             回想
           </KButton>
-          <KButton variant="short-cream" minWidthPx={54} heightPx={26} style={{ fontSize: 12, padding: '0 10px' }} onClick={onOpenHandbook}>
+          <KButton variant="short-cream" minWidthPx={64} heightPx={32} style={{ fontSize: 14, padding: '0 12px' }} onClick={onOpenHandbook}>
             手册
           </KButton>
           <KButton
             variant="short-cream"
-            minWidthPx={54}
-            heightPx={26}
-            style={{ fontSize: 12, padding: '0 10px' }}
+            minWidthPx={64}
+            heightPx={32}
+            style={{ fontSize: 14, padding: '0 12px' }}
             title="隐藏界面（快捷键 H）"
             onClick={onHideUi}
           >
@@ -345,5 +395,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
         </div>
       </div>
     </div>
+    )}
+    </>
   );
 };

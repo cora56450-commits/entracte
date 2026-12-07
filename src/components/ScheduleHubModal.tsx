@@ -11,13 +11,15 @@ interface ScheduleHubModalProps {
   onProceedAfternoon: () => void;
   onOpenNightMap: () => void;
   onNightSleep: () => void;
+  onOpenMenu?: () => void;
 }
 
+// Preview numbers come from the same config the settlement uses (测试记录2 · 三-3).
 const TALENT_TRAIN_DESC: Record<string, string> = {
-  金嗓子: '去冷风楼梯间练声开嗓（才艺 +3 / 体力 -18）',
-  过目不忘: '对着剧本逐行默记对手词（才艺 +3 / 体力 -18）',
-  天生舞步: '踩着粉笔记号顺两遍群舞（才艺 +3 / 体力 -18）',
-  厚脸皮: '对镜排演突发接词救场（才艺 +3 / 体力 -18）',
+  金嗓子: '去冷风楼梯间练声开嗓',
+  过目不忘: '对着剧本逐行默记对手词',
+  天生舞步: '踩着粉笔记号顺两遍群舞',
+  厚脸皮: '对镜排演突发接词救场',
 };
 
 export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
@@ -29,6 +31,7 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
   onProceedAfternoon,
   onOpenNightMap,
   onNightSleep,
+  onOpenMenu,
 }) => {
   const isMorning = state.currentSlot === 'morning' && !state.morningDone;
   const isAfternoon = state.currentSlot === 'afternoon' || (state.currentSlot === 'morning' && state.morningDone);
@@ -54,6 +57,19 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
         overflowY: 'auto',
       }}
     >
+      {/* The stage top bar sits under this page, so its 「菜单」 is repeated here (测试记录2 · 四-8) */}
+      {onOpenMenu && (
+        <KButton
+          variant="short-cream"
+          minWidthPx={74}
+          heightPx={30}
+          style={{ position: 'absolute', top: 16, right: '2.8%', zIndex: 5, fontSize: 13 }}
+          title="中场休息菜单（快捷键 Esc）"
+          onClick={onOpenMenu}
+        >
+          菜单
+        </KButton>
+      )}
       {/* Top Header + 9-Day Gold Medal Row (004_Schedule.png) */}
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -130,7 +146,7 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 2.2fr) minmax(250px, 1fr)',
           gap: 16,
-          alignItems: 'center',
+          alignItems: 'end', // A4: right panel and the three cards share one bottom line
           marginTop: 8,
         }}
       >
@@ -140,13 +156,13 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
           <KProportionalFrame
             kind="card"
             style={{ width: '100%' }}
-            paddingOverride="20% 13.5% 13% 14.5%"
+            paddingOverride="23% 13.5% 64px 14.5%" /* A5: buttons sit 64px above the card bottom, clear of the corner roses */
             contentClassName="flex flex-col justify-between text-center"
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 6 }}>
-                <img src="./assets/ui/titles/tt_chen.png" alt="晨" style={{ height: 22, objectFit: 'contain' }} />
-                <img src="./assets/ui/titles/tt_liangong.png" alt="练功" style={{ height: 22, objectFit: 'contain' }} />
+                <img src="./assets/ui/titles/tt_chen.png" alt="晨" style={{ height: 20, objectFit: 'contain' }} />
+                <img src="./assets/ui/titles/tt_liangong.png" alt="练功" style={{ height: 20, objectFit: 'contain' }} />
               </div>
               <p
                 style={{
@@ -158,7 +174,7 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
               >
                 {morningDone
                   ? '今日晨课已讫，气息与脚步已记录在案。'
-                  : TALENT_TRAIN_DESC[state.profile.talent] || '按天赋打磨基本功，为午后排练预热。'}
+                  : `${TALENT_TRAIN_DESC[state.profile.talent] || '按天赋打磨基本功，为午后排练预热'}（才艺 +${config.limits.morningTrainTalentGain} / 体力 -${config.limits.morningTrainStaminaCost}）`}
               </p>
             </div>
 
@@ -197,13 +213,13 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
           <KProportionalFrame
             kind="card"
             style={{ width: '100%' }}
-            paddingOverride="20% 13.5% 13% 14.5%"
+            paddingOverride="23% 13.5% 64px 14.5%" /* A5: buttons sit 64px above the card bottom, clear of the corner roses */
             contentClassName="flex flex-col justify-between text-center"
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 6 }}>
-                <img src="./assets/ui/titles/tt_wuhou.png" alt="午后" style={{ height: 22, objectFit: 'contain' }} />
-                <img src="./assets/ui/titles/tt_pailian.png" alt="排练" style={{ height: 22, objectFit: 'contain' }} />
+                <img src="./assets/ui/titles/tt_wuhou.png" alt="午后" style={{ height: 20, objectFit: 'contain' }} />
+                <img src="./assets/ui/titles/tt_pailian.png" alt="排练" style={{ height: 20, objectFit: 'contain' }} />
               </div>
               <p
                 style={{
@@ -241,13 +257,13 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
           <KProportionalFrame
             kind="card"
             style={{ width: '100%' }}
-            paddingOverride="20% 13.5% 13% 14.5%"
+            paddingOverride="23% 13.5% 64px 14.5%" /* A5: buttons sit 64px above the card bottom, clear of the corner roses */
             contentClassName="flex flex-col justify-between text-center"
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 6 }}>
-                <img src="./assets/ui/titles/tt_ye.png" alt="夜" style={{ height: 22, objectFit: 'contain' }} />
-                <img src="./assets/ui/titles/tt_qunali.png" alt="去哪里" style={{ height: 22, objectFit: 'contain' }} />
+                <img src="./assets/ui/titles/tt_ye.png" alt="夜" style={{ height: 20, objectFit: 'contain' }} />
+                <img src="./assets/ui/titles/tt_qunali.png" alt="去哪里" style={{ height: 20, objectFit: 'contain' }} />
               </div>
               <p
                 style={{
@@ -287,7 +303,7 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
           kind="panel"
           style={{ width: '100%' }}
           paddingOverride="11% 12% 11% 12%"
-          contentClassName="flex flex-col justify-between"
+          contentClassName="flex flex-col"
         >
           <div>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
@@ -337,9 +353,10 @@ export const ScheduleHubModal: React.FC<ScheduleHubModalProps> = ({
             </div>
           </div>
 
+          {/* A4: rumour box sits right under the money row, not on the bottom flourish */}
           <div
             style={{
-              marginTop: 8,
+              marginTop: 12,
               padding: '7px 9px',
               borderRadius: 6,
               background: 'rgba(247, 238, 223, 0.85)',

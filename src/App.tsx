@@ -43,6 +43,7 @@ import { RegisterModal } from './components/RegisterModal';
 import { StageChrome } from './components/StageChrome';
 import { StagePortraits } from './components/StagePortraits';
 import { DialogueBox } from './components/DialogueBox';
+import { TermHintCard, loadSeenTerms, saveSeenTerms, termEntry } from './components/TermHintCard';
 import { IntroCardOverlay } from './components/IntroCardOverlay';
 import {
   CornerFanTip,
@@ -279,7 +280,7 @@ export function App() {
     }
   };
 
-  const isAnyModalOpen = Boolean(
+  const baseModalOpen = Boolean(
     showPauseMenu ||
       confirmState ||
       saveModalState ||
@@ -309,6 +310,33 @@ export function App() {
         s.freeTalkSession ||
         chainCurtain
     );
+
+  // B5: first-time explanation of a term, in a troupe member's voice.
+  const [seenTerms, setSeenTerms] = useState<Set<string>>(() => loadSeenTerms());
+  const activeTermKey: string | null = (() => {
+    if (!gameState || gameState.screen !== 'playing' || baseModalOpen || hideUi) return null;
+    let key: string | null = null;
+    if (gameState.freeTalkSession) {
+      const cid = gameState.freeTalkSession.charId;
+      key = config.portraits.characters[cid]?.loveInterest ? `rel_${cid}` : 'rel_affection';
+    } else if (gameState.activeSlot && !gameState.showScheduleHub) {
+      key = 'wardrobe';
+    } else if (!isStageInterruptingNode(gameState) && !gameState.sceneTitle && !gameState.skipNote && gameState.recentLine) {
+      key = 'topbar';
+    }
+    return key && !seenTerms.has(key) ? key : null;
+  })();
+  const activeTerm = activeTermKey && gameState ? termEntry(activeTermKey, gameState, config) : null;
+  const dismissTerm = useCallback(() => {
+    if (!activeTermKey) return;
+    setSeenTerms((prev) => {
+      const next = new Set(prev);
+      next.add(activeTermKey);
+      saveSeenTerms(next);
+      return next;
+    });
+  }, [activeTermKey]);
+  const isAnyModalOpen = baseModalOpen || Boolean(activeTerm);
 
   const handleAdvance = useCallback(() => {
     if (!gameState || gameState.screen !== 'playing') return;
@@ -641,6 +669,12 @@ export function App() {
 
     const topics = drawTopicsForTalk(charId, baseState);
 
+    // B3: with a working API he opens the talk himself (an action + a line, no candle);
+    // the scripted opener above is kept only as the fallback.
+    const apiReady = Boolean(apiSettings.testedOk && apiSettings.apiKey.trim());
+    const awaitingOpener = !openerDone && apiReady;
+    const openerFallback = awaitingOpener ? history.splice(0, history.length) : undefined;
+
     return {
       ...baseState,
       bg: locCfg?.bg || baseState.bg,
@@ -663,6 +697,8 @@ export function App() {
         latestMood: '平静',
         ended: false,
         resumeIp,
+        awaitingOpener,
+        openerFallback,
       },
     };
   };
@@ -1009,6 +1045,7 @@ export function App() {
                   onOpenHandbook={() => setShowHandbook(true)}
                   onAdvance={handleAdvance}
                   onChoose={handleChoose}
+                  overCg={Boolean(gameState.cg)}
                 />
               )}
 
@@ -1195,6 +1232,7 @@ export function App() {
                 onProceedAfternoon={() => commitState({ ...gameState, showScheduleHub: false })}
                 onOpenNightMap={() => commitState({ ...gameState, showScheduleHub: false })}
                 onNightSleep={handleRestOrSleep}
+                onOpenMenu={() => setShowPauseMenu(true)}
               />
             )}
 
@@ -1246,6 +1284,8 @@ export function App() {
                 onFinishSession={handleFinishFreeTalk}
               />
             )}
+
+            {activeTerm && <TermHintCard entry={activeTerm} onDismiss={dismissTerm} />}
 
             {gameState.pendingRumor && (
               <RumorOverlay

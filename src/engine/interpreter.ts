@@ -501,6 +501,9 @@ export function advanceScript(
             choiceKey: `${day.fileName}:${ctxLabel}:${opt.originalIndex ?? idx}`,
           }));
         state.pendingChoice = visible;
+        // Keep the line that led into the choice in the dialogue box instead of an empty
+        // 「舞台旁白」 frame (测试记录2 三-1).
+        state.recentLine = inputState.recentLine;
         state.ip++;
         return state;
       }

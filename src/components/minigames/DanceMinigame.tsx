@@ -17,7 +17,8 @@ interface DanceMinigameProps {
 const TOTAL_TILES = 12; // 4 columns x 3 rows parquet floor
 
 const GUY_QUOTES: Record<'S' | 'A' | 'B' | 'C', string> = {
-  S: '第六拍落在靴跟边的时候，马塞兰没抬头，但我记住了。',
+  // 第六拍 only exists in the day-5 solo; its S line is chosen separately below.
+  S: '踩得稳。马塞兰没抬头，可他的手杖停了半拍。',
   A: '转身利落，就是袖口掀得有点急。第一排看得很清。',
   B: '节拍勉强够得着，记号踩实一点，别总顾着躲前面那人的裙撑。',
   C: '全团的粉笔记号都被你扫花了一半。退到第三排稳一稳。',
@@ -73,7 +74,7 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
       if (idx >= sequence.length) {
         setActiveTile(null);
         setPhase('input');
-        setHintMsg('轮到你了！依序踩亮对应的 4×3 台板格子（点按或键 1–9）。');
+        setHintMsg('轮到你了！依序踩亮对应的 4×3 台板格子（点按格子）。');
         return;
       }
       setActiveTile(sequence[idx]);
@@ -181,18 +182,20 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
           flex: 1,
           minHeight: 0,
           display: 'grid',
-          gridTemplateColumns: 'minmax(120px, 180px) 1fr minmax(140px, 210px)',
+          gridTemplateColumns: 'minmax(120px, 180px) minmax(0, 1fr) minmax(140px, 210px)',
+          // one row that fills the stage; without it the side images size the row by their natural height
+          gridTemplateRows: 'minmax(0, 1fr)',
           gap: 12,
           alignItems: 'center',
           margin: '6px 0',
         }}
       >
         {/* Left: Marcelin Silhouette + Cane/Medal */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', minHeight: 0, justifyContent: 'flex-end' }}>
           <img
             src="./assets/silhouettes/silhouette_marcelin.png"
             alt="马塞兰"
-            style={{ maxHeight: '62%', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.6))' }}
+            style={{ height: '62%', minHeight: 0, maxWidth: '100%', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.6))' }}
           />
           <img
             src={hasNaturalDance ? './assets/ui/parts/mg_cane_medal.png' : './assets/ui/parts/mg_cane.png'}
@@ -202,7 +205,7 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
         </div>
 
         {/* Center: 4x3 Wood Floor Grid (mg_stage_floor_panel) */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 0, height: '100%' }}>
           <div
             style={{
               background: 'rgba(247,238,223,0.92)',
@@ -220,6 +223,7 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
             style={{
               position: 'relative',
               width: 'min(480px, 100%)',
+              maxHeight: 'calc(100% - 96px)',
               aspectRatio: '4 / 3',
               backgroundImage: 'url("./assets/ui/parts/mg_stage_floor_panel.png")',
               backgroundSize: '100% 100%',
@@ -310,11 +314,11 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
         </div>
 
         {/* Right: Guy Portrait */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', minHeight: 0, justifyContent: 'flex-end' }}>
           <img
             src="./assets/portraits/guy_cut.png"
             alt="居伊"
-            style={{ maxHeight: '72%', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.5))' }}
+            style={{ height: '72%', minHeight: 0, maxWidth: '100%', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.5))' }}
           />
           <div style={{ background: '#F7EEDF', border: '1px solid #C9A35E', borderRadius: 8, padding: '6px 10px', fontSize: 12, textAlign: 'center', marginTop: 4 }}>
             <strong>居伊</strong>：{mode === 'solo' ? '视线正盯着你的左脚' : '靠在侧幕柱边数拍子'}
@@ -330,6 +334,8 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
           partnerQuote={
             pendingResult.statsText?.includes('第六拍')
               ? '第六拍你落得一分不差。——刚才我没出声，是你自己数对的。'
+              : mode === 'solo' && pendingResult.grade === 'S'
+              ? '第六拍落在靴跟边的时候，马塞兰没抬头，但我记住了。'
               : GUY_QUOTES[pendingResult.grade as 'S' | 'A' | 'B' | 'C'] || GUY_QUOTES.B
           }
           onConfirm={() => onComplete(pendingResult)}

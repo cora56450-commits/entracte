@@ -283,25 +283,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </span>
       </button>
 
-      {/* Left corner small year stamp */}
-      <div
-        className="title-corner-stamp pointer-events-none"
-        style={{
-          position: 'absolute',
-          bottom: '3.5%',
-          left: '3%',
-          zIndex: 12,
-          color: 'rgba(247, 238, 223, 0.78)',
-          fontSize: 13,
-          textShadow: '0 2px 6px rgba(0,0,0,0.8)',
-          opacity: menuVisible ? 1 : 0,
-          transition: 'opacity 600ms ease',
-        }}
-      >
-        <span className="font-fr" style={{ fontSize: 15 }}>Versailles, l'hiver 1749</span>
-        <span style={{ marginLeft: 10 }}>· 第一幕《迷途的爱神》</span>
-      </div>
-
       {/* Right column (desktop) / Centered column (mobile portrait): Logo + Playbill plaque */}
       <div
         className="title-menu-stack"
@@ -324,6 +305,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             filter: 'drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55))',
           }}
         />
+
+        {/* A9: subtitle moved under the logo (it sat on the tassels/candles at ~1.5:1 contrast) */}
+        <div
+          className="pointer-events-none"
+          style={{
+            marginTop: 10,
+            marginBottom: 8,
+            textAlign: 'center',
+            whiteSpace: 'nowrap',
+            color: '#F7EEDF',
+            fontSize: 13.5,
+            letterSpacing: '0.06em',
+            textShadow: '0 1px 2px rgba(0,0,0,0.95), 0 2px 10px rgba(0,0,0,0.85)',
+          }}
+        >
+          <span className="font-fr" style={{ fontSize: 15.5 }}>Versailles, l'hiver 1749</span>
+          <span style={{ marginLeft: 10 }}>· 第一幕《迷途的爱神》</span>
+        </div>
 
         <KProportionalFrame
           kind="playbill2"

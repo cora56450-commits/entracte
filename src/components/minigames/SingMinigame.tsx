@@ -264,7 +264,8 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
           flex: 1,
           minHeight: 0,
           display: 'grid',
-          gridTemplateColumns: '1fr minmax(170px, 240px)',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(170px, 240px)',
+          gridTemplateRows: 'minmax(0, 1fr)',
           gap: 16,
           alignItems: 'center',
           margin: '8px 0',
@@ -435,11 +436,11 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
         </div>
 
         {/* Right: Octave 80% Waist-up Silhouette/Cutout */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%', minHeight: 0 }}>
           <img
             src="./assets/portraits/octave_cut.png"
             alt="奥克塔夫"
-            style={{ maxHeight: '72%', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.5))' }}
+            style={{ height: '72%', minHeight: 0, maxWidth: '100%', width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.5))' }}
           />
           <div style={{ background: '#F7EEDF', border: '1px solid #C9A35E', borderRadius: 8, padding: '6px 10px', fontSize: 12, textAlign: 'center', marginTop: 4 }}>
             <strong>奥克塔夫</strong>：{mode === 'scales' ? '手炉摆在琴凳边' : '指尖压在羽管键琴上'}

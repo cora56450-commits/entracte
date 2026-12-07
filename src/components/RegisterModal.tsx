@@ -162,14 +162,16 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({ initialProfile, hi
               </label>
               <div style={{ fontSize: 13 }}>
                 <div style={{ fontWeight: 600, marginBottom: 3 }}>身形</div>
-                <div style={{ display: 'flex', gap: 6 }}>
+                {/* A11: two 64px plaques, right-aligned inside the grid cell */}
+                <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                   {(['女', '扶他'] as GenderOption[]).map((g) => (
                     <KButton
                       key={g}
                       type="button"
                       variant={gender === g ? 'short-pink' : 'short-cream'}
-                      minWidthPx={68}
+                      minWidthPx={64}
                       heightPx={34}
+                      style={{ width: 64, padding: 0 }}
                       onClick={() => setGender(g)}
                     >
                       {g}
@@ -204,7 +206,8 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({ initialProfile, hi
             {/* Talent 4 options */}
             <div>
               <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 5 }}>自带天赋（影响小游戏手感与隐藏发现）</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8 }}>
+              {/* A11: four talents as a 2×2 grid instead of 3+1 */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                 {TALENTS.map((t) => {
                   const selected = talent === t.name;
                   return (

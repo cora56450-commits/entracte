@@ -192,7 +192,8 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
           flex: 1,
           minHeight: 0,
           display: 'grid',
-          gridTemplateColumns: '1fr minmax(160px, 230px)',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(160px, 230px)',
+          gridTemplateRows: 'minmax(0, 1fr)',
           gap: 16,
           alignItems: 'center',
           margin: '8px 0',
@@ -304,11 +305,11 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
         </div>
 
         {/* Right: Baptiste + Prompter Box */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%', minHeight: 0 }}>
           <img
             src={isPrompter ? './assets/ui/parts/mg_prompter_box.png' : './assets/portraits/baptiste_cut.png'}
             alt="巴蒂斯特"
-            style={{ maxHeight: '66%', width: 'auto', objectFit: 'contain' }}
+            style={{ height: '66%', minHeight: 0, maxWidth: '100%', width: 'auto', objectFit: 'contain' }}
           />
           <div style={{ background: '#F7EEDF', border: '1px solid #C9A35E', borderRadius: 8, padding: '6px 10px', fontSize: 12, textAlign: 'center', marginTop: 4 }}>
             <strong>巴蒂斯特</strong>：{isPrompter ? '半截身子缩在提词木壳里' : '正盯着你的口型默念'}
