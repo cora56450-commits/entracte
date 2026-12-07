@@ -365,6 +365,9 @@ export function parseDayScript(rawText: string, dayIndex: number, fileName: stri
         case 'hide':
           nodes.push({ type: 'hide', charId: argStr });
           break;
+        case 'night_event':
+          nodes.push({ type: 'night_event' });
+          break;
         case 'hide_all':
           nodes.push({ type: 'hide_all' });
           break;

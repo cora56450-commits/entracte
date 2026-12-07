@@ -49,6 +49,11 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
   overCg = false,
 }) => {
   const [visibleChars, setVisibleChars] = useState(text.length);
+  // 测试记录5 三-4: a 【提示】 card that arrives together with choices is read first;
+  // the choices appear once it is dismissed.
+  const [hintAckFor, setHintAckFor] = useState<string | null>(null);
+  const hintBlocksChoices = Boolean(isHint && text && choices && choices.length > 0 && hintAckFor !== text);
+  const visibleChoices = hintBlocksChoices ? null : choices;
 
   useEffect(() => {
     if (textSpeed === 'fast' || fastForward) {
@@ -70,11 +75,17 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
   }, [text, textSpeed, fastForward]);
 
   const handleBoxClick = () => {
+    if (hintBlocksChoices) {
+      setHintAckFor(text);
+      return;
+    }
     if (choices && choices.length > 0) return;
     if (visibleChars < text.length) {
       setVisibleChars(text.length);
       return;
     }
+    // reading past a hint counts as dismissing it, so choices it leads into show at once
+    if (isHint) setHintAckFor(text);
     onAdvance();
   };
 
@@ -87,6 +98,13 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
         e.target instanceof HTMLTextAreaElement ||
         e.target instanceof HTMLSelectElement
       ) {
+        return;
+      }
+      if (hintBlocksChoices) {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          setHintAckFor(text);
+        }
         return;
       }
       if (choices && choices.length > 0) {
@@ -102,13 +120,14 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
         if (visibleChars < text.length) {
           setVisibleChars(text.length);
         } else {
+          if (isHint) setHintAckFor(text);
           onAdvance();
         }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [shortcutsActive, choices, visibleChars, text.length, onAdvance, onChoose]);
+  }, [shortcutsActive, choices, visibleChars, text, isHint, onAdvance, onChoose, hintBlocksChoices]);
 
   const displayedText = text.slice(0, visibleChars);
 
@@ -116,7 +135,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
     <>
       {/* Choices (Cora 12/07, option B): centred on screen, stacked upward from just above the
           dialogue box — bottom edge ~y=450 of 720, so three rows span about y 330–450 (chest height). */}
-      {choices && choices.length > 0 && (
+      {visibleChoices && visibleChoices.length > 0 && (
         <div
           style={{
             position: 'absolute',
@@ -132,7 +151,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
             opacity: overCg ? 0.9 : 1,
           }}
         >
-          {choices.map((opt, idx) => {
+          {visibleChoices.map((opt, idx) => {
             const wasChosen = Boolean(opt.choiceKey && chosenKeys?.has(opt.choiceKey));
             return (
               <button
@@ -191,7 +210,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
       )}
 
     {/* B6: 【提示】 is the game talking, not a character: its own parchment card, no nameplate */}
-    {isHint && text && (
+    {isHint && text && (hintBlocksChoices || !(choices && choices.length > 0)) && (
       <div
         onClick={handleBoxClick}
         style={{
@@ -338,12 +357,14 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({
           {displayedText}
         </div>
 
-        {/* Lower-right 6 quick action buttons sitting along gold rim (002_Dialogue.png) */}
+        {/* 6 quick action buttons, centred under the dialogue box (Cora 12/07, 测试记录5 任务11-2) */}
         <div
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'absolute',
-            right: '9%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            whiteSpace: 'nowrap',
             // 12px above the screen bottom: the frame itself sits 2.2% + 36px up.
             bottom: 'calc(-24px - 1.24cqw)', // stage is 16:9, so 2.2% of height = 1.24cqw
             display: 'flex',

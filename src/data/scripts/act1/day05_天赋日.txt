@@ -242,6 +242,7 @@
 [event_on_map card_room once=夜_牌局]
 
 ## 夜_牌局
+[night_event]
 [bg card_room]
 [show aunt_boirose 絮叨 left]
 旁白：王后宫里的牌局在一间挂满挂毯的小厅里。姑母坐在长桌末端，手里攥着一把筹码，脸上是一种视死如归的表情。

@@ -65,6 +65,7 @@
 [jump 夜_结算]
 
 ## 夜_空剧场
+[night_event]
 [bg bg03]
 [bgm none]
 旁白：所有人都走了。

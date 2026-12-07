@@ -198,6 +198,16 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
             <div style={{ fontSize: 12.5, color: '#F7EEDF', textAlign: 'center' }}>
               急中生智——择一句顺口接上戏文：
             </div>
+            {/* never a dead end: with no written options, at least let her mumble through */}
+            {shuffledOptions.length === 0 && (
+              <KButton
+                variant="long-cream"
+                heightPx={36}
+                onClick={() => finalizeGrade('砸', '前排有人咳了一声，扇子又摇了起来。', '搭档：……先接着往下演吧。')}
+              >
+                支吾两句，硬着头皮演下去（砸）
+              </KButton>
+            )}
             {shuffledOptions.map((opt, i) => (
               <KButton
                 key={i}

@@ -112,15 +112,28 @@ export const ShowNoteOverlay: React.FC<{
       padding: 20,
     }}
   >
-    <div style={{ width: 'min(480px, 92vw)' }}>
-      <KProportionalFrame
-        kind="letter2"
-        style={{ width: '100%' }}
-        paddingOverride="12% 11% 11% 11%"
-        contentClassName="flex flex-col items-center justify-center text-center"
-      >
+    {/* 测试记录5 二-5: 9-slice k_letter (same as the map popup) so the card grows with the note instead of
+        clipping it to two lines behind a scrollbar */}
+    <div
+      style={{
+        width: 'min(480px, 92vw)',
+        maxHeight: '92%',
+        boxSizing: 'border-box',
+        borderStyle: 'solid',
+        borderColor: 'transparent',
+        borderWidth: '50px 70px 44px',
+        borderImageSource: 'url("./assets/ui/k/k_letter.png")',
+        borderImageSlice: '100 120 100 120 fill',
+        borderImageWidth: '70px 84px',
+        borderImageRepeat: 'stretch',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        textAlign: 'center',
+      }}
+    >
         <img src="./assets/ui/parts/pin_pink.png" alt="" style={{ width: 22, marginBottom: 4 }} />
-        <div style={{ maxHeight: '70%', overflowY: 'auto' }} className="parchment-scroll">
+        <div style={{ minHeight: 0, overflowY: 'auto' }} className="parchment-scroll">
           {lines.map((line, i) => (
             <div
               key={i}
@@ -142,7 +155,6 @@ export const ShowNoteOverlay: React.FC<{
             收好纸条
           </KButton>
         </div>
-      </KProportionalFrame>
     </div>
   </div>
 );

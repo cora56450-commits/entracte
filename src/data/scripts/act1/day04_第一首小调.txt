@@ -159,6 +159,7 @@
 [event_on_map backstage once=夜_后台调查]
 
 ## 夜_后台调查
+[night_event]
 [bg backstage]
 旁白：夜里的后台只剩几支蜡烛。布景片后面空空的，那颗钉子还留在木板上。
 旁白：你蹲下来，在钉子底下的地板缝里看见一点颜色。

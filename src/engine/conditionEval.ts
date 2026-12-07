@@ -96,7 +96,16 @@ export function resolveValue(token: string, state: GameState, config?: GameConfi
     }
     case 'king_reaction': {
       if (state.flags.premiere_saved || state.stats.clap >= 40) {
-        return '前排包厢里的金扇子停了下来；陛下在猫出现时笑了一次，谢幕时又笑了一次。';
+        // 测试记录5 二-4: the laugh follows tonight's accident (the cat was day 6's rehearsal)
+        const moment =
+          state.vars.accident === '假发着火'
+            ? '骑士的假发冒烟时'
+            : state.vars.accident === '公爵超时'
+              ? '公爵大人念到第十拍新词时'
+              : state.vars.accident === '仙女忘词'
+                ? '伯爵夫人把扇柄递出来时'
+                : '第二场时';
+        return `前排包厢里的金扇子停了下来；陛下在${moment}笑了一次，谢幕时又笑了一次。`;
       }
       return '国王包厢里的金扇子微微一摇，给了几下不轻不重的掌声。';
     }
@@ -257,7 +266,11 @@ export function applyStatExpression(rawExpr: string, state: GameState, config: G
     } else if (key === 'talent' || key === '天赋值') {
       next.stats.talent = clamp(next.stats.talent + amount, config.limits.statMin, config.limits.statMax);
     } else if (key === 'stamina' || key === '精神') {
+      const before = next.stats.stamina;
       next.stats.stamina = clamp(next.stats.stamina + amount, config.limits.statMin, config.limits.statMax);
+      const d = next.stats.stamina - before;
+      // 测试记录5 三-9: script stamina changes get a toast like the schedule ones do
+      if (d !== 0) next.pendingStatToast = `体力 ${d > 0 ? '+' : ''}${d}`;
     } else if (key === 'money' || key === '零用钱') {
       next.stats.money = Math.max(0, next.stats.money + amount);
     } else if (key.includes('.')) {

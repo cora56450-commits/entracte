@@ -1,6 +1,6 @@
 import React from 'react';
 import { GameConfig, GameState } from '../types/game';
-import { KButton, KTopbar } from './ui/RococoPrimitives';
+import { KButton } from './ui/RococoPrimitives';
 
 interface StageChromeProps {
   state: GameState;
@@ -13,6 +13,34 @@ const SLOT_LABEL: Record<string, string> = {
   morning: '晨',
   afternoon: '午后',
   night: '夜',
+};
+
+/** 1749-11-27 → 11月27日 */
+function formatDate(iso: string): string {
+  const m = iso.match(/^\d{4}-(\d{1,2})-(\d{1,2})$/);
+  return m ? `${Number(m[1])}月${Number(m[2])}日` : iso;
+}
+
+/** k_header at 44px: the 140px shell ends of the 851×107 asset scale to ~58px; text keeps ≥12px from them */
+const plaqueStyle: React.CSSProperties = {
+  height: 44,
+  boxSizing: 'border-box',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 10,
+  padding: '1px 12px 0',
+  borderStyle: 'solid',
+  borderColor: 'transparent',
+  borderWidth: '0 58px',
+  borderImageSource: 'url("./assets/ui/k/k_header.png")',
+  borderImageSlice: '0 140 0 140 fill',
+  borderImageWidth: '0 58px',
+  borderImageRepeat: 'stretch',
+  color: '#4A3226',
+  fontSize: 14,
+  fontWeight: 600,
+  whiteSpace: 'nowrap',
 };
 
 function stripPunctuationForTag(raw: string): string {
@@ -30,7 +58,9 @@ export const StageChrome: React.FC<StageChromeProps> = ({
 
   return (
     <>
-      {/* Top Bar using k_topbar 9-slice matching Board 002_Dialogue */}
+      {/* Top bar split in two (Cora 12/07, 测试记录5 任务11-3): a k_header shell plaque with the date on the
+          left plus a countdown capsule, the four stats on a second plaque on the right, and 「菜单」 alone at
+          the far right. Plaques 44px high, 9-slice keeps 140px of each shell end. */}
       <div
         style={{
           position: 'absolute',
@@ -38,62 +68,66 @@ export const StageChrome: React.FC<StageChromeProps> = ({
           left: '1.8%',
           right: '1.8%',
           zIndex: 32,
-          pointerEvents: 'auto',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          pointerEvents: 'none',
         }}
       >
-        <KTopbar slim>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontWeight: 700 }}>
-            <span style={{ color: '#4A3226' }}>{state.dayMeta.date}</span>
-            <span style={{ color: '#6E5446', fontWeight: 500 }}>{state.dayMeta.weekday}</span>
-            <span
-              style={{
-                padding: '1px 8px',
-                borderRadius: 999,
-                background: 'rgba(231, 185, 180, 0.55)',
-                border: '1px solid rgba(168, 128, 63, 0.55)',
-                fontSize: 12,
-                color: '#4A3226',
-              }}
-            >
-              {SLOT_LABEL[state.currentSlot] || '幕间'}
-            </span>
-            <span style={{ fontSize: 12.5, color: '#8E4A57' }}>
-              距首演 {Math.max(0, state.dayMeta.countdown)} 日
-            </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, pointerEvents: 'auto' }}>
+          <div style={plaqueStyle}>
+            <span>{formatDate(state.dayMeta.date)}</span>
+            <span>星期{state.dayMeta.weekday}</span>
+            <span style={{ color: '#8E4A57' }}>{SLOT_LABEL[state.currentSlot] || '幕间'}</span>
           </div>
+          <div
+            style={{
+              padding: '3px 12px',
+              borderRadius: 999,
+              background: '#F7EEDF',
+              border: '1.5px solid #C9A35E',
+              color: '#8E4A57',
+              fontSize: 13,
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            距首演 {Math.max(0, state.dayMeta.countdown)} 日
+          </div>
+        </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 13 }}>
-            {/* A8: 20px icons (full-colour medallions, so not recoloured) plus a dark-brown name for each stat */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+          <div style={{ ...plaqueStyle, gap: 14 }}>
             {[
-              { key: 'clap', label: '掌声', icon: 'icon_clap', value: state.stats.clap, color: '#8E4A57' },
-              { key: 'stamina', label: '体力', icon: 'icon_candle', value: state.stats.stamina, color: lowStamina ? '#8E4A57' : '#4A3226' },
-              { key: 'talent', label: '才艺', icon: 'icon_scroll', value: state.stats.talent, color: '#4A3226' },
-              { key: 'money', label: '路易', icon: 'icon_purse', value: state.stats.money, color: '#4A3226' },
+              { key: 'clap', label: '掌声', icon: 'icon_clap', value: state.stats.clap },
+              { key: 'stamina', label: '体力', icon: 'icon_candle', value: state.stats.stamina },
+              { key: 'talent', label: '才艺', icon: 'icon_scroll', value: state.stats.talent },
+              { key: 'money', label: '路易', icon: 'icon_purse', value: state.stats.money },
             ].map((st) => (
               <span
                 key={st.key}
                 title={st.key === 'money' ? '钱袋（金路易）' : st.label}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: st.color, whiteSpace: 'nowrap' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}
               >
                 <img src={`./assets/ui/parts/${st.icon}.png`} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
-                <span style={{ fontSize: 12.5, color: '#4A3226', fontWeight: 600 }}>{st.label}</span>
-                <strong>{st.value}</strong>
-                {st.key === 'stamina' && lowStamina && <span style={{ fontSize: 11 }}>（困）</span>}
+                <span style={{ fontWeight: 500 }}>{st.label}</span>
+                <strong style={{ color: '#4A3226' }}>{st.value}</strong>
+                {st.key === 'stamina' && lowStamina && <span style={{ fontSize: 11, color: '#8E4A57' }}>（困）</span>}
               </span>
             ))}
-
-            <KButton
-              variant="short-cream"
-              minWidthPx={74}
-              heightPx={27}
-              style={{ fontSize: 12.5, padding: '0 12px', marginLeft: 4 }}
-              title="中场休息菜单（快捷键 Esc）"
-              onClick={onOpenPauseMenu}
-            >
-              菜单
-            </KButton>
           </div>
-        </KTopbar>
+          <KButton
+            variant="short-cream"
+            minWidthPx={64}
+            heightPx={32}
+            style={{ fontSize: 13.5, padding: '0 12px' }}
+            title="中场休息菜单（快捷键 Esc）"
+            onClick={onOpenPauseMenu}
+          >
+            菜单
+          </KButton>
+        </div>
       </div>
 
       {/* Left Hanging Two-Column Vertical Couplet Tag (k_tag2.png, zero punctuation) */}
@@ -154,7 +188,8 @@ export const StageChrome: React.FC<StageChromeProps> = ({
           position: 'absolute',
           left: '1.6%',
           bottom: '2.2%',
-          width: 'clamp(102px, 12.2cqw, 168px)',
+          // Cora 12/07 (任务11-1): one size up, same left edge and bottom
+          width: 'clamp(128px, 15.3cqw, 196px)',
           aspectRatio: '402 / 528',
           zIndex: 34,
           background: 'transparent',

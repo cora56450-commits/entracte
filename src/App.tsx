@@ -147,6 +147,14 @@ export function App() {
     }, 3200);
   }, []);
 
+  // Stamina changes made by the script (choices, [stat], a fixed night event's rest): toast once, then clear.
+  useEffect(() => {
+    const note = gameState?.pendingStatToast;
+    if (!note) return;
+    flashToast(note);
+    setGameState((prev) => (prev && prev.pendingStatToast ? { ...prev, pendingStatToast: undefined } : prev));
+  }, [gameState?.pendingStatToast, flashToast]);
+
   // Independent gallery unlock tracking & standalone premiere epilogue save
   useEffect(() => {
     if (!gameState) return;
@@ -1144,6 +1152,7 @@ export function App() {
                     level={Number(gameState.pendingMinigame.params.level) || 1}
                     mode={gameState.pendingMinigame.params.mode}
                     difficulty={gameState.pendingMinigame.difficulty}
+                    chainId={gameState.pendingMinigame.params.chain}
                     hasGoldenVoice={gameState.profile.talent === '金嗓子'}
                     lowStamina={gameState.stats.stamina < config.limits.staminaLowThreshold}
                     chainProgress={
@@ -1193,32 +1202,25 @@ export function App() {
                     onComplete={handleMinigameComplete}
                   />
                 )}
-                {gameState.pendingMinigame.kind === 'improv' && (
+                {gameState.pendingMinigame.kind === 'improv' && (() => {
+                  // 测试记录5 二-1: one id for both the AI prompt and the fallback lookup
+                  // (scripts write event=云车卡住 directly; var(...) is still honoured).
+                  const rawEvent = gameState.pendingMinigame.params.event || '';
+                  const varName = rawEvent.replace(/^var\(/, '').replace(/\)$/, '');
+                  const improvEventId = String(gameState.vars[varName] || rawEvent || '云车卡住');
+                  return (
                   <ImprovMinigame
-                    eventId={String(
-                      gameState.vars[
-                        (gameState.pendingMinigame.params.event || '').replace(/^var\(/, '').replace(/\)$/, '')
-                      ] ||
-                        gameState.pendingMinigame.params.event ||
-                        'cat_on_cloud'
-                    )}
+                    eventId={improvEventId}
                     hasThickSkin={gameState.profile.talent === '厚脸皮'}
                     apiSettings={apiSettings}
                     state={gameState}
                     paused={isAnyModalOpen}
-                    fallbackEntry={
-                      fallback.improvFallbacks[
-                        String(
-                          gameState.vars[
-                            (gameState.pendingMinigame.params.event || '').replace(/^var\(/, '').replace(/\)$/, '')
-                          ] || 'cat_on_cloud'
-                        )
-                      ]
-                    }
+                    fallbackEntry={fallback.improvFallbacks[improvEventId]}
                     config={config}
                     onComplete={handleMinigameComplete}
                   />
-                )}
+                  );
+                })()}
                 {gameState.pendingMinigame.kind === 'cavagnole' && (
                   <CavagnoleModal
                     money={gameState.stats.money}
@@ -1227,6 +1229,29 @@ export function App() {
                     onComplete={handleMinigameComplete}
                   />
                 )}
+                {/* 测试记录5 任务9-2: the top-bar 「菜单」 is covered during minigames, so keep a way in */}
+                <button
+                  type="button"
+                  onClick={() => setShowPauseMenu(true)}
+                  title="中场休息菜单（Esc）"
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    bottom: 4,
+                    zIndex: 75,
+                    padding: '1px 10px',
+                    borderRadius: 999,
+                    border: '1px solid rgba(201, 163, 94, 0.7)',
+                    background: 'rgba(29, 20, 22, 0.62)',
+                    color: '#F7EEDF',
+                    fontSize: 11,
+                    letterSpacing: '0.08em',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Esc · 菜单
+                </button>
               </>
             )}
 

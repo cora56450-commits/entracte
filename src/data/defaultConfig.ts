@@ -39,7 +39,8 @@ export const DEFAULT_CONFIG: GameConfig = {
     "morningTrainStaminaCost": 10,
     "morningRestStaminaGain": 20,
     "nightSleepStaminaGain": 30,
-    "nightTalkStaminaGain": 5
+    "nightTalkStaminaGain": 5,
+    "nightEventStaminaGain": 10
   },
   "clapTiers": [
     { "min": 0, "max": 19, "label": "群舞", "desc": "第三排牧羊女群舞" },
@@ -87,8 +88,8 @@ export const DEFAULT_CONFIG: GameConfig = {
       "naturalDanceExtraFault": 1
     },
     "improv": {
-      "timeSec": 20,
-      "thickSkinSec": 30
+      "timeSec": 40,
+      "thickSkinSec": 55
     },
     "cavagnole": {
       "rounds": 3,
@@ -333,6 +334,16 @@ export const DEFAULT_CONFIG: GameConfig = {
       "mapX": 93,
       "mapY": 66,
       "pin": "pin_blue",
+      "group": "宫中组"
+    },
+    "supper_room": {
+      "id": "supper_room",
+      "name": "夜宵小厅",
+      "subtitle": "首演散场后的烛台、冷肉与香槟",
+      "bg": "supper_room",
+      "mapX": 50,
+      "mapY": 50,
+      "pin": "pin_cream",
       "group": "宫中组"
     }
   }

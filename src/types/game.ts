@@ -132,6 +132,8 @@ export interface GameConfig {
     nightSleepStaminaGain: number;
     /** Cora 12/07: a night talk eases the day a little (sleeping still gives the most). */
     nightTalkStaminaGain?: number;
+    /** Cora 12/07 (测试记录5 任务11-4): after a fixed night event, the night still rests a little */
+    nightEventStaminaGain?: number;
   };
   clapTiers: Array<{ min: number; max: number; label: string; desc: string }>;
   minigames: {
@@ -308,6 +310,8 @@ export type ScriptNode =
   | { type: 'show'; charId: string; mood: string; position: 'left' | 'center' | 'right'; distance?: 'far' }
   | { type: 'hide'; charId: string }
   | { type: 'hide_all' }
+  /** marks a fixed night event (no 「回房睡觉」): the next morning gives nightEventStaminaGain */
+  | { type: 'night_event' }
   | { type: 'cg'; id: string; hold: boolean }
   | { type: 'cg_end' }
   | { type: 'dialogue'; speaker: string; text: string; isNarration: boolean; isHint: boolean; lineKey?: string }
@@ -473,6 +477,8 @@ export interface GameState {
   wardrobe: WardrobeOutfit[];
   currentOutfitId: string;
   lastOutfitPenaltyNote?: string;
+  /** a stamina change made by the script, shown once as a toast and then cleared */
+  pendingStatToast?: string;
 
   rumors: RumorItem[];
   letters: LetterEntry[];

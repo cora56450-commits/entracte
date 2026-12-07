@@ -296,6 +296,7 @@
 [event_on_map backstage first_visit=序章_后台初访]
 
 ## 序章_后台初访
+[night_event]
 [bg backstage]
 旁白：后台比台上还乱。布景片靠在墙上，假发架上一排雪白的脑袋，没有脸。
 旁白：你在衣箱和屏风之间找到了你的台词本。一页，十三个字。

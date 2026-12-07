@@ -125,7 +125,9 @@ export const StagePortraits: React.FC<StagePortraitsProps> = ({
 
         const isFar = p.distance === 'far';
         const effectiveScale = charCfg.scale * (isFar ? 0.78 : 1);
-        const effectiveScreenHeadTop = charCfg.screenHeadTop + (isFar ? 130 : 0);
+        // 测试记录5 二-2: 「远处」 only shrinks the figure; moving the head down put short
+        // characters' faces behind the choices and the dialogue box.
+        const effectiveScreenHeadTop = charCfg.screenHeadTop;
 
         const heightPct = ((charCfg.height * effectiveScale) / config.portraits.referenceHeight) * 100;
         const topPx = effectiveScreenHeadTop - charCfg.headTopInImage * effectiveScale;

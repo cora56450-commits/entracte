@@ -47,7 +47,7 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
   const [lastWrongTile, setLastWrongTile] = useState<number | null>(null);
   const [sixthTile, setSixthTile] = useState<number>(7);
   const [sixthHit, setSixthHit] = useState(false);
-  const [hintMsg, setHintMsg] = useState('马塞兰举起乌木手杖，准备敲五拍。');
+  const [hintMsg, setHintMsg] = useState(`马塞兰举起乌木手杖，准备敲${'零一二三四五六七八九十'[seqLength] || seqLength}拍。`);
   const [pendingResult, setPendingResult] = useState<MinigameRuntimeResult | null>(null);
 
   const startDance = () => {

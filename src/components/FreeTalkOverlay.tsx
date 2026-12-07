@@ -939,14 +939,15 @@ export const FreeTalkChoiceModal: React.FC<{
       <KProportionalFrame
         kind="playbill2"
         style={{ width: '100%' }}
-        paddingOverride="14% 12% 12% 12%"
-        contentClassName="flex flex-col items-center justify-between text-center"
+        paddingOverride="15.5% 12% 12% 12%"
+        contentClassName="flex flex-col items-center justify-start text-center"
       >
+        {/* 测试记录5 三-1: title alone inside the shell plaque, the hint below the plaque */}
         <div>
-          <div style={{ fontSize: 17, fontWeight: 700, color: '#8E4A57' }}>此刻在{locationName}</div>
-          <div style={{ fontSize: 12.5, color: '#6E5446', marginTop: 4 }}>择一人靠近搭话（今日已聊者仅能旁观）：</div>
+          <div style={{ fontSize: 15.5, fontWeight: 700, color: '#8E4A57', whiteSpace: 'nowrap' }}>此刻在{locationName}</div>
+          <div style={{ fontSize: 12, color: '#6E5446', marginTop: 30 }}>择一人靠近搭话（今日已聊者仅能旁观）</div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', margin: '10px 0' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 5, width: '100%', margin: '12px 0 0' }}>
           {options.map((cid) => {
             const c = config.portraits.characters[cid];
             const done = talkedToday.includes(cid);
@@ -954,7 +955,7 @@ export const FreeTalkChoiceModal: React.FC<{
               <KButton
                 key={cid}
                 variant={done ? 'long-cream' : 'long-pink'}
-                heightPx={36}
+                heightPx={32}
                 disabled={done}
                 onClick={() => onSelect(cid)}
               >

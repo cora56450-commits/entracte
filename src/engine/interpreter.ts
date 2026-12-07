@@ -461,6 +461,12 @@ export function advanceScript(
         break;
       }
 
+      case 'night_event': {
+        state.flags = { ...state.flags, night_event_today: true };
+        state.ip++;
+        break;
+      }
+
       case 'cg': {
         state.cg = { id: node.id, hold: node.hold };
         state.ip++;
@@ -1058,8 +1064,22 @@ export function transitionToNextDay(
     }
   }
 
+  // 测试记录5 任务11-4: a fixed night event ends the day without 「回房睡觉」, but she still sleeps a little
+  let statToast: string | undefined;
+  const flags = { ...prevState.flags };
+  if (flags.night_event_today) {
+    delete flags.night_event_today;
+    const gain = Math.max(0, Math.min(config.limits.statMax, stamina + (config.limits.nightEventStaminaGain ?? 10)) - stamina);
+    if (gain > 0) {
+      stamina += gain;
+      statToast = `夜里总算合了会儿眼：体力 +${gain}`;
+    }
+  }
+
   const nextState: GameState = {
     ...prevState,
+    flags,
+    pendingStatToast: statToast,
     dayIndex: nextIndex,
     ip: 0,
     dayMeta: { ...nextDay.meta },

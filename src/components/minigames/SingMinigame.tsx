@@ -6,6 +6,8 @@ import { MinigameResultModal } from './MinigameResultModal';
 interface SingMinigameProps {
   level: number;
   mode?: string;
+  /** chain id (rehearsal_act1 / premiere_act1): the premiere is not a 「试唱」 */
+  chainId?: string;
   difficulty: 'easy' | 'normal';
   hasGoldenVoice: boolean;
   lowStamina: boolean;
@@ -32,6 +34,7 @@ const OCTAVE_QUOTES: Record<'S' | 'A' | 'B' | 'C', string> = {
 export const SingMinigame: React.FC<SingMinigameProps> = ({
   level,
   mode,
+  chainId,
   difficulty,
   hasGoldenVoice,
   lowStamina,
@@ -70,6 +73,14 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
   const speedPxPerSec = (difficulty === 'easy' ? 195 : 230) + level * 18 + (lowStamina ? 32 : 0);
   const goodWindow = (hasGoldenVoice ? Math.round(cfg.goodMs * cfg.goldenVoiceMultiplier) : cfg.goodMs) - (lowStamina ? 25 : 0);
   const perfectWindow = hasGoldenVoice ? Math.round(cfg.perfectMs * cfg.goldenVoiceMultiplier) : cfg.perfectMs;
+  const songTitle =
+    mode === 'scales'
+      ? '冰廊音阶课'
+      : chainId?.startsWith('premiere')
+        ? '首演 · 牧羊曲'
+        : chainId?.startsWith('rehearsal')
+          ? '彩排 · 牧羊曲'
+          : '牧羊曲试唱';
   const intervalMs = mode === 'scales' ? 540 : difficulty === 'easy' ? 760 : 640;
 
   const finishRound = (finalScore: number, totalHits: number) => {
@@ -248,7 +259,7 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
         <KHeader>
           <img src="./assets/ui/titles/tt_changduan.png" alt="唱段" style={{ height: 24, objectFit: 'contain' }} />
           <span style={{ marginLeft: 10, fontSize: 15.5, fontWeight: 700 }}>
-            · {mode === 'scales' ? '冰廊音阶课' : '牧羊曲试唱'} {chainProgress ? `(${chainProgress})` : ''}
+            · {songTitle} {chainProgress ? `(${chainProgress})` : ''}
           </span>
         </KHeader>
         {distractWhisper && (
@@ -450,7 +461,7 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
 
       {pendingResult && (
         <MinigameResultModal
-          title={mode === 'scales' ? '冰廊音阶课' : '牧羊曲试唱'}
+          title={songTitle}
           result={pendingResult}
           partnerName="奥克塔夫"
           partnerQuote={

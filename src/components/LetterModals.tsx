@@ -37,12 +37,13 @@ export const LetterReadModal: React.FC<{
         >
           {lines.join('\n\n')}
         </div>
-        <div style={{ textAlign: 'right', marginTop: 10 }}>
-          <KButton type="button" variant="short-pink" onClick={onClose}>
-            展开信纸回信
-          </KButton>
-        </div>
       </KProportionalFrame>
+      {/* 测试记录5 三-2: the button sits under the letter, not over its last line */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+        <KButton type="button" variant="short-pink" onClick={onClose}>
+          展开信纸回信
+        </KButton>
+      </div>
     </div>
   </div>
 );
@@ -93,13 +94,19 @@ export const LetterReplyModal: React.FC<{
         padding: 16,
       }}
     >
+      {/* same letter paper as the mother's letter (9-slice k_letter), not a white panel */}
       <div
-        className="rococo-lace-overlay modal-animate"
+        className="modal-animate"
         style={{
-          width: 'min(580px, 94vw)',
-          borderRadius: 12,
-          border: '1.5px solid #A8803F',
-          padding: '20px 26px',
+          width: 'min(600px, 94vw)',
+          boxSizing: 'border-box',
+          borderStyle: 'solid',
+          borderColor: 'transparent',
+          borderWidth: '50px 74px 64px',
+          borderImageSource: 'url("./assets/ui/k/k_letter.png")',
+          borderImageSlice: '100 120 100 120 fill',
+          borderImageWidth: '80px 96px',
+          borderImageRepeat: 'stretch',
           color: '#4A3226',
         }}
       >
@@ -170,10 +177,11 @@ export const MatchmakerListModal: React.FC<{
       <KProportionalFrame
         kind="playbill2"
         style={{ width: '100%' }}
-        paddingOverride="14% 12% 12% 12%"
+        paddingOverride="15.5% 15.5% 12% 15.5%"
         contentClassName="flex flex-col items-center justify-between text-center"
       >
-        <div style={{ fontSize: 17, fontWeight: 700, color: '#8E4A57' }}>母亲托信附来的名单（未撕掉的一页）</div>
+        {/* 测试记录5 三-3: short enough for the shell plaque, and it is the aunt's list */}
+        <div style={{ fontSize: 15.5, fontWeight: 700, color: '#8E4A57', whiteSpace: 'nowrap' }}>姑母的媒人清单</div>
         <div
           className="parchment-scroll"
           style={{
