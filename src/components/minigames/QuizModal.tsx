@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { QuizQuestion } from '../../types/game';
-import { KButton, KHeader, KProportionalFrame } from '../ui/RococoPrimitives';
+import { KButton, KHeader } from '../ui/RococoPrimitives';
 
 interface QuizModalProps {
   questions: QuizQuestion[];
@@ -11,15 +11,17 @@ export const QuizModal: React.FC<QuizModalProps> = ({ questions, onComplete }) =
   const [idx, setIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
 
   const cur = questions[idx];
   if (!cur) return null;
 
-  const handleSelect = (opt: QuizQuestion['options'][number]) => {
+  const handleSelect = (opt: QuizQuestion['options'][number], i: number) => {
     if (feedback) return;
+    setPickedIdx(i);
     if (opt.isCorrect) {
       setCorrectCount((c) => c + 1);
-      setFeedback({ ok: true, text: '吕西安满意地扬起下巴：「正是如此。站得直比站得久重要。」' });
+      setFeedback({ ok: true, text: opt.rightFeedback || '吕西安满意地扬起下巴：「正是如此。」' });
     } else {
       setFeedback({ ok: false, text: opt.wrongFeedback || '吕西安摇了摇头，叹气示范了一遍。' });
     }
@@ -27,6 +29,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ questions, onComplete }) =
 
   const handleNext = () => {
     setFeedback(null);
+    setPickedIdx(null);
     if (idx + 1 < questions.length) {
       setIdx(idx + 1);
     } else {
@@ -71,22 +74,43 @@ export const QuizModal: React.FC<QuizModalProps> = ({ questions, onComplete }) =
             </KHeader>
           </div>
 
-          <KProportionalFrame kind="letter2" style={{ width: '100%' }} paddingOverride="11% 9% 10% 9%">
+          {/* 测试记录4 8-5: the question card grows with its text (k_letter 9-slice) */}
+          <div
+            style={{
+              borderStyle: 'solid',
+              borderColor: 'transparent',
+              borderWidth: '34px 56px 30px',
+              borderImageSource: 'url("./assets/ui/k/k_letter.png")',
+              borderImageSlice: '100 120 100 120 fill',
+              borderImageWidth: '56px 70px',
+              borderImageRepeat: 'stretch',
+              textAlign: 'center',
+            }}
+          >
             <div style={{ fontSize: 15.5, fontWeight: 700, lineHeight: 1.65 }}>{cur.prompt}</div>
-          </KProportionalFrame>
+          </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-            {cur.options.map((opt, i) => (
-              <KButton
-                key={i}
-                variant="long-cream"
-                heightPx={38}
-                disabled={Boolean(feedback)}
-                onClick={() => handleSelect(opt)}
-              >
-                {opt.text}
-              </KButton>
-            ))}
+            {cur.options.map((opt, i) => {
+              const picked = pickedIdx === i;
+              // after answering: the pick stays pink with ✓/✗; a missed right answer is marked ✓ too
+              const mark = feedback ? (picked ? (opt.isCorrect ? '✓ ' : '✗ ') : opt.isCorrect ? '✓ ' : '') : '';
+              return (
+                <KButton
+                  key={i}
+                  variant={picked ? 'long-pink' : 'long-cream'}
+                  heightPx={38}
+                  disabled={Boolean(feedback) && !picked && !opt.isCorrect}
+                  onClick={() => handleSelect(opt, i)}
+                  style={feedback && !picked && !opt.isCorrect ? { opacity: 0.55 } : undefined}
+                >
+                  {mark && (
+                    <span style={{ color: opt.isCorrect ? '#3F7A4A' : '#8E4A57', fontWeight: 800 }}>{mark}</span>
+                  )}
+                  {opt.text}
+                </KButton>
+              );
+            })}
           </div>
 
           {feedback && (

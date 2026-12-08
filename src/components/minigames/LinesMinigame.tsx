@@ -4,6 +4,10 @@ import { KCandleRow, KHeader } from '../ui/RococoPrimitives';
 import { MinigameResultModal } from './MinigameResultModal';
 
 interface LinesMinigameProps {
+  /** chain id (rehearsal_act1 / premiere_act1) */
+  chainId?: string;
+  /** clap the day script will add for this grade (shown on the result card) */
+  clapForGrade?: (grade: string) => number | undefined;
   level: number;
   mode?: string;
   hasPhotographicMemory: boolean;
@@ -21,6 +25,17 @@ const SENTENCES: Array<{ chunks: string[]; partnerCue: string }> = [
   { chunks: ['林间的微风', '请替我传信，', '莫教那迷途的', '爱神独自哭泣。'], partnerCue: '奥尔唐丝微侧脸半遮团扇' },
   { chunks: ['若金箭只射中', '一双迷路的翅膀，', '便让牧羊女们', '点亮林间烛火。'], partnerCue: '提词箱里竖起半截铅笔打拍' },
   { chunks: ['长夜将尽而', '牧羊人尚未归栏，', '唯余脚灯把影子', '照进玫瑰丛底。'], partnerCue: '全场在等这一句接戏' },
+];
+
+/**
+ * 测试记录6 12-7: the full rehearsal (day 8, chain rehearsal_act1) gets three lines of its own instead of
+ * repeating day 2. DRAFT — waiting for Cora's OK; flip REHEARSAL_LINES_APPROVED once she signs off.
+ */
+const REHEARSAL_LINES_APPROVED = false;
+const REHEARSAL_SENTENCES: Array<{ chunks: string[]; partnerCue: string }> = [
+  { chunks: ['爱神啊，', '请收起', '你的金箭，', '羊群要回家了。'], partnerCue: '马塞兰的手杖敲了两下催场' },
+  { chunks: ['月亮升到', '磨坊顶上时，', '请把我的歌', '带给他听。'], partnerCue: '奥克塔夫在琴上留了一拍空' },
+  { chunks: ['我不怕狼，', '也不怕夜，', '只怕牧羊人', '忘了归路。'], partnerCue: '吕西安在侧幕里屏住了呼吸' },
 ];
 
 const PROMPTER_OPTIONS = [
@@ -52,6 +67,8 @@ export function shuffleAwayFromOriginal<T>(items: T[]): T[] {
 }
 
 export const LinesMinigame: React.FC<LinesMinigameProps> = ({
+  clapForGrade,
+  chainId,
   level,
   mode,
   hasPhotographicMemory,
@@ -79,7 +96,10 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
   const [candyHint, setCandyHint] = useState<string | null>(null);
   const [pendingResult, setPendingResult] = useState<MinigameRuntimeResult | null>(null);
 
-  const curSentence = SENTENCES[(level + roundIdx) % SENTENCES.length];
+  const useRehearsalSet = REHEARSAL_LINES_APPROVED && chainId === 'rehearsal_act1';
+  const curSentence = useRehearsalSet
+    ? REHEARSAL_SENTENCES[roundIdx % REHEARSAL_SENTENCES.length]
+    : SENTENCES[(level + roundIdx) % SENTENCES.length];
 
   useEffect(() => {
     setCandyHint(null);
@@ -126,7 +146,9 @@ export const LinesMinigame: React.FC<LinesMinigameProps> = ({
       const t = config.minigames.gradeThresholds;
       const grade: 'S' | 'A' | 'B' | 'C' =
         percent >= t.S ? 'S' : percent >= t.A ? 'A' : percent >= t.B ? 'B' : 'C';
-      const clap = config.minigames.clap[grade] ?? 1;
+      let clap = config.minigames.clap[grade] ?? 1;
+    const scripted = clapForGrade?.(grade);
+    if (scripted !== undefined) clap = scripted;
       setPendingResult({
         grade,
         percent,

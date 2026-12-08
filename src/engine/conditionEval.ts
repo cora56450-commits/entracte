@@ -68,10 +68,24 @@ export function resolveValue(token: string, state: GameState, config?: GameConfi
       return state.role;
     case 'role_row':
       return state.roleRow;
+    // 测试记录6 12-6 (Cora): Lucien keeps his old nickname, but corrects himself once she has moved up
+    case 'lucien_addr':
+      return state.roleRow === 1
+        ? '第三排左数第二位——不对，如今是第一排了，我这张嘴还留在第三排'
+        : state.roleRow === 2
+        ? '第三排左数第二位——哦，第二排了，恕我眼拙'
+        : '第三排左数第二位';
     case 'minigame.grade':
       return state.lastMinigame.grade;
     case 'minigame.clap':
       return state.lastMinigame.clap;
+    case 'minigame.misses':
+      return state.lastMinigame.misses ?? 0;
+    case 'minigame.misses_zh': {
+      const n = state.lastMinigame.misses ?? 0;
+      const zh = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
+      return n <= 10 ? zh[n] : String(n);
+    }
     case 'minigame.win':
       return Boolean(state.lastMinigame.win);
     case 'quiz.correct':
@@ -159,6 +173,15 @@ function evalAtom(atom: string, state: GameState): boolean {
       if (op === '<=') return lr <= rr;
       if (op === '>') return lr > rr;
       if (op === '<') return lr < rr;
+    }
+
+    // improv grades (妙/可/砸) against letter grades in old scripts (grade==B): compare by rank
+    if (leftRaw === 'minigame.grade' && typeof lv === 'string' && typeof rv === 'string' && (op === '==' || op === '!=')) {
+      const improv = ['妙', '可', '砸'];
+      if (improv.includes(lv) !== improv.includes(rv) && GRADE_RANK[lv] && GRADE_RANK[rv]) {
+        const same = GRADE_RANK[lv] === GRADE_RANK[rv];
+        return op === '==' ? same : !same;
+      }
     }
 
     if (op === '==') return String(lv) === String(rv);

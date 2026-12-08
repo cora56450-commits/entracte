@@ -1,6 +1,9 @@
 import { GameConfig } from '../types/game';
 
 export const DEFAULT_CONFIG: GameConfig = {
+  cgFraming: {
+    cg01: { zoom: 1.4, anchorX: 0.3, anchorY: 1 },
+  },
   "apiDefaults": {
     "baseUrl": "https://api.deepseek.com/v1",
     "model": "deepseek-chat",

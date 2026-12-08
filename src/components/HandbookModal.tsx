@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { GameConfig, GameState } from '../types/game';
 import { FAN_GESTURES } from '../engine/interpreter';
 import { getIntroCards } from '../data/scriptLoader';
@@ -44,6 +44,18 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<TabId>('stats');
+  // 测试记录6 三-1: don't show the text floating on nothing while k_book.png is still loading
+  const [bookReady, setBookReady] = useState(() => {
+    const img = new Image();
+    img.src = './assets/ui/k/k_book.png';
+    return img.complete;
+  });
+  useEffect(() => {
+    if (bookReady) return;
+    const img = new Image();
+    img.onload = img.onerror = () => setBookReady(true);
+    img.src = './assets/ui/k/k_book.png';
+  }, [bookReady]);
   const [selectedCharId, setSelectedCharId] = useState<string>('lucien');
   const introCards = getIntroCards();
 
@@ -116,7 +128,7 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
         </div>
 
         {/* Centered Proportional Book Spread (k_book.png 688 x 440) */}
-        <div style={{ flex: 1, maxWidth: 830, position: 'relative' }}>
+        <div style={{ flex: 1, maxWidth: 830, position: 'relative', opacity: bookReady ? 1 : 0, transition: 'opacity 0.18s' }}>
           <button
             type="button"
             onClick={onClose}
@@ -168,7 +180,9 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
                     <div style={{ lineHeight: 1.8 }}>
                       <div><strong>名姓：</strong>{state.profile.firstName} · {state.profile.familyName}（{state.profile.age} 岁 · {state.profile.gender}）</div>
                       <div><strong>出身：</strong>{state.profile.origin}</div>
-                      <div><strong>本幕角色：</strong>{state.role}（{state.roleRow === 1 ? '第一排' : state.roleRow === 2 ? '第二排' : '第三排'}）</div>
+                      <div><strong>本幕角色：</strong>{state.role}
+                        {/* the role text already names the row (测试记录6 三-2) */}
+                        {state.role.includes('排') ? '' : `（${state.roleRow === 1 ? '第一排' : state.roleRow === 2 ? '第二排' : '第三排'}）`}</div>
                       <div><strong>天赋：</strong>{state.profile.talent}（关联：{talentAttrName}）</div>
                       <div><strong>随身：</strong>一个小本子</div>
                     </div>
@@ -251,7 +265,12 @@ export const HandbookModal: React.FC<HandbookModalProps> = ({
 
                 {tab === 'evidence' && (
                   <div style={{ display: 'grid', gap: 8 }}>
-                    <div style={{ fontWeight: 700, color: '#8E4A57' }}>线索与物证（{state.evidence.length}）</div>
+                    {/* same heading style as the right page (测试记录6 三-3) */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderBottom: '1px solid rgba(168,128,63,0.35)', paddingBottom: 6, marginBottom: 2 }}>
+                      <span style={{ fontSize: 18, fontWeight: 700, letterSpacing: '0.12em', color: '#A8803F' }}>线索</span>
+                      <span className="font-fr" style={{ fontSize: 14, color: '#8E4A57', fontStyle: 'italic' }}>Indices</span>
+                      <span style={{ marginLeft: 'auto', fontSize: 12, color: '#6E5446' }}>共 {state.evidence.length} 件</span>
+                    </div>
                     {state.evidence.length === 0 ? (
                       <div style={{ color: '#8C7466' }}>尚未收录纸片或目击记录。</div>
                     ) : (

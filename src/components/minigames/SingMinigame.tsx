@@ -4,6 +4,8 @@ import { KButton, KHeader } from '../ui/RococoPrimitives';
 import { MinigameResultModal } from './MinigameResultModal';
 
 interface SingMinigameProps {
+  /** clap the day script will add for this grade (shown on the result card) */
+  clapForGrade?: (grade: string) => number | undefined;
   level: number;
   mode?: string;
   /** chain id (rehearsal_act1 / premiere_act1): the premiere is not a 「试唱」 */
@@ -32,6 +34,7 @@ const OCTAVE_QUOTES: Record<'S' | 'A' | 'B' | 'C', string> = {
 };
 
 export const SingMinigame: React.FC<SingMinigameProps> = ({
+  clapForGrade,
   level,
   mode,
   chainId,
@@ -91,7 +94,9 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
     const t = config.minigames.gradeThresholds;
     const grade: 'S' | 'A' | 'B' | 'C' =
       percent >= t.S ? 'S' : percent >= t.A ? 'A' : percent >= t.B ? 'B' : 'C';
-    const clap = config.minigames.clap[grade] ?? 1;
+    let clap = config.minigames.clap[grade] ?? 1;
+    const scripted = clapForGrade?.(grade);
+    if (scripted !== undefined) clap = scripted;
     setPendingResult({
       grade,
       percent,
@@ -310,7 +315,7 @@ export const SingMinigame: React.FC<SingMinigameProps> = ({
               <p style={{ fontSize: 14, color: '#6E5446', marginBottom: 14 }}>
                 {mode === 'scales'
                   ? '结冰的走廊里，奥克塔夫的大键琴声准得像一把尺。盯住粉蓝音符穿过左端贝壳圈的一瞬。'
-                  : '奥克塔夫按响前奏：上轨粉音（F/↑）下轨蓝音（J/↓），手机可直接点按五线谱上下轨。'}
+                  : '奥克塔夫按响前奏：上轨粉音（F/↑）下轨蓝音（J/↓），音符落到线上时按下。'}
               </p>
               <KButton variant="long-pink" onClick={startGame}>
                 开口试唱（共 {totalNotes} 音）

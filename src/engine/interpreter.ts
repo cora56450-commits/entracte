@@ -871,13 +871,25 @@ export function advanceScript(
             break;
           }
         }
+        // 测试记录6 二-4: the scene's last lines (his greeting) open the talk panel instead of a blank page
+        const lead: Array<{ speaker: 'npc'; text: string }> = [];
+        for (let j = state.ip - 1; j >= 0 && lead.length < 2; j--) {
+          const prev = day.nodes[j];
+          if (prev.type === 'dialogue') {
+            if (prev.isNarration || prev.isHint) break;
+            lead.unshift({ speaker: 'npc', text: interpolateText(prev.text, state, config) });
+            continue;
+          }
+          if (prev.type === 'show' || prev.type === 'se' || prev.type === 'bgm' || prev.type === 'hide') continue;
+          break;
+        }
         state.freeTalkSession = {
           charId,
           location: node.location,
           turnsLeft: config.limits.freeTalkMaxTurns,
           maxTurns: config.limits.freeTalkMaxTurns,
           drawnTopics: [],
-          history: [],
+          history: lead,
           sessionDelta: { trust: 0, special: 0, affection: 0 },
           consecutiveFailures: 0,
           latestMood: '平静',

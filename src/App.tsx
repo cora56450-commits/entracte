@@ -16,7 +16,8 @@ import { DEFAULT_CONFIG, loadRuntimeConfig } from './data/defaultConfig';
 import { getAct1Days, getAct1Fallback, getIntroCards } from './data/scriptLoader';
 import { drawTopicsForTalk } from './data/prompts';
 import { advanceScript, createInitialGameState, dismissIntroCard, FAN_GESTURES } from './engine/interpreter';
-import { applyStatExpression } from './engine/conditionEval';
+import { scriptedClapFor } from './engine/scriptedClap';
+import { applyStatExpression, interpolateText } from './engine/conditionEval';
 import { bgImageSrc } from './engine/bgAsset';
 import {
   hasAnySave,
@@ -138,6 +139,9 @@ export function App() {
 
   useEffect(() => {
     loadRuntimeConfig().then((loaded) => setConfig(loaded));
+    // warm the cache for the handbook's book spread (测试记录6 三-1)
+    const book = new Image();
+    book.src = './assets/ui/k/k_book.png';
   }, []);
 
   const flashToast = useCallback((msg: string) => {
@@ -533,8 +537,19 @@ export function App() {
     commitState(advanceScript(next, days, config));
   };
 
+  // 测试记录6 四 7-1: the result card shows the clap the script will actually add
+  const clapForGrade = (grade: string): number | undefined => {
+    if (!gameState || gameState.pendingMinigame?.params?.chain) return undefined;
+    const nodes = days[gameState.dayIndex]?.nodes;
+    if (!nodes) return undefined;
+    return scriptedClapFor(nodes, gameState.ip, gameState, grade);
+  };
+
   const handleMinigameComplete = (res: MinigameRuntimeResult) => {
     if (!gameState) return;
+    // only chain parts (they carry params.chain) move the chain on; the premiere accident improv
+    // runs inside the chain but must not use up a part (测试记录6: 谢幕台词 was skipped)
+    const isChainPart = Boolean(gameState.pendingMinigame?.params?.chain);
     let next: GameState = {
       ...gameState,
       pendingMinigame: null,
@@ -545,7 +560,7 @@ export function App() {
       },
     };
 
-    if (next.chainState) {
+    if (next.chainState && isChainPart) {
       const ch = { ...next.chainState };
       ch.totalClap += res.clap;
       if (typeof res.percent === 'number') {
@@ -665,7 +680,7 @@ export function App() {
       for (const b of beat) {
         history.push({
           speaker: b.isNarration ? 'narration' : 'npc',
-          text: b.text.replace(/\{家族\}/g, baseState.profile.familyName),
+          text: interpolateText(b.text.replace(/\{家族\}/g, baseState.profile.familyName), baseState, config),
         });
       }
     } else if (!openerDone) {
@@ -952,15 +967,20 @@ export function App() {
             {/* Scene Background OR Full-Bleed Real CG Image (cg01..cg09.png) */}
             {(() => {
               const stageSrc = gameState.cg ? `./assets/cg/${gameState.cg.id}.png` : bgImageSrc(gameState.bg);
+              // 测试记录6 二-3: a CG whose face sits behind the dialogue box gets zoomed and lifted
+              const frame = gameState.cg ? config.cgFraming?.[gameState.cg.id] : undefined;
+              const zoom = frame ? Math.max(1, frame.zoom) : 1;
+              const over = (zoom - 1) * 100;
               return stageSrc ? (
                 <img
                   src={stageSrc}
                   alt={gameState.cg ? gameState.cg.id : gameState.bg}
                   style={{
                     position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
+                    left: `${-over * (frame?.anchorX ?? 0.5)}%`,
+                    top: `${-over * (frame?.anchorY ?? 0.5)}%`,
+                    width: `${zoom * 100}%`,
+                    height: `${zoom * 100}%`,
                     objectFit: 'cover',
                   }}
                 />
@@ -994,10 +1014,10 @@ export function App() {
               <div
                 className="modal-animate"
                 style={{
+                  // under the top-right stats plaque, clear of the schedule page's title and day dots (测试记录6 三-5)
                   position: 'absolute',
-                  top: 64,
-                  left: '50%',
-                  transform: 'translateX(-50%)',
+                  top: 62,
+                  right: 14,
                   zIndex: 72,
                   padding: '7px 18px',
                   borderRadius: 999,
@@ -1007,7 +1027,7 @@ export function App() {
                   fontSize: 13.5,
                   fontWeight: 600,
                   color: '#8E4A57',
-                  maxWidth: '90%',
+                  maxWidth: 'min(460px, 60%)',
                 }}
               >
                 {toastMsg}
@@ -1149,6 +1169,7 @@ export function App() {
               <>
                 {gameState.pendingMinigame.kind === 'sing' && (
                   <SingMinigame
+                    clapForGrade={clapForGrade}
                     level={Number(gameState.pendingMinigame.params.level) || 1}
                     mode={gameState.pendingMinigame.params.mode}
                     difficulty={gameState.pendingMinigame.difficulty}
@@ -1166,6 +1187,8 @@ export function App() {
                 )}
                 {gameState.pendingMinigame.kind === 'lines' && (
                   <LinesMinigame
+                    clapForGrade={clapForGrade}
+                    chainId={gameState.pendingMinigame.params.chain}
                     level={Number(gameState.pendingMinigame.params.level) || 1}
                     mode={gameState.pendingMinigame.params.mode}
                     hasPhotographicMemory={gameState.profile.talent === '过目不忘'}
@@ -1184,6 +1207,7 @@ export function App() {
                 )}
                 {gameState.pendingMinigame.kind === 'dance' && (
                   <DanceMinigame
+                    clapForGrade={clapForGrade}
                     level={Number(gameState.pendingMinigame.params.level) || 1}
                     mode={gameState.pendingMinigame.params.mode}
                     hasNaturalDance={gameState.profile.talent === '天生舞步'}
@@ -1210,6 +1234,7 @@ export function App() {
                   const improvEventId = String(gameState.vars[varName] || rawEvent || '云车卡住');
                   return (
                   <ImprovMinigame
+                    clapForGrade={clapForGrade}
                     eventId={improvEventId}
                     hasThickSkin={gameState.profile.talent === '厚脸皮'}
                     apiSettings={apiSettings}
@@ -1224,7 +1249,7 @@ export function App() {
                 {gameState.pendingMinigame.kind === 'cavagnole' && (
                   <CavagnoleModal
                     money={gameState.stats.money}
-                    betOptions={(gameState.pendingMinigame.params.bet || '1/2/3').split('/').map(Number)}
+                    betOptions={(gameState.pendingMinigame.params.bet_options || gameState.pendingMinigame.params.bet || '1/2/3').split(/[/,]/).map(Number).filter((n) => n > 0)}
                     config={config}
                     onComplete={handleMinigameComplete}
                   />

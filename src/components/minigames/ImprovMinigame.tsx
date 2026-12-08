@@ -12,6 +12,8 @@ import { MinigameResultModal } from './MinigameResultModal';
 import { Loader2 } from 'lucide-react';
 
 interface ImprovMinigameProps {
+  /** clap the day script will add for this grade (shown on the result card) */
+  clapForGrade?: (grade: string) => number | undefined;
   eventId: string;
   hasThickSkin: boolean;
   apiSettings: ApiSettings;
@@ -31,6 +33,7 @@ function getAccidentSprite(eventId: string, desc: string): string {
 }
 
 export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
+  clapForGrade,
   eventId,
   hasThickSkin,
   apiSettings,
@@ -52,7 +55,8 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
   } | null>(null);
   const [pendingResult, setPendingResult] = useState<MinigameRuntimeResult | null>(null);
 
-  const eventDesc = fallbackEntry?.event || `突发状况：${eventId}`;
+  // the event key (e.g. 序章_公爵抛词) is an internal name: show the written situation instead
+  const eventDesc = fallbackEntry?.prompt || '台上出了岔子，所有人都看着你。';
   const accidentImg = getAccidentSprite(eventId, eventDesc);
 
   const shuffledOptions = useMemo(() => {
@@ -103,11 +107,13 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
   const openSealModal = () => {
     if (!reactionView) return;
     const clapMap: Record<'妙' | '可' | '砸', number> = { 妙: 3, 可: 1, 砸: -1 };
-    const clap = config.minigames.clap[reactionView.grade] ?? clapMap[reactionView.grade];
+    let clap = config.minigames.clap[reactionView.grade] ?? clapMap[reactionView.grade];
+    const scripted = clapForGrade?.(reactionView.grade);
+    if (scripted !== undefined) clap = scripted;
     setPendingResult({
       grade: reactionView.grade,
       clap,
-      summaryText: `${reactionView.audience} ${reactionView.partner}`,
+      summaryText: `${reactionView.audience} ${reactionView.partner}`.trim(),
       statsText: `临场接话判定：${reactionView.grade}`,
     });
   };
@@ -167,9 +173,6 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: '#8E4A57', marginBottom: 4 }}>台上一阵骚动——</div>
                   <div style={{ fontSize: 14.5, lineHeight: 1.65, fontWeight: 600 }}>{eventDesc}</div>
-                  {fallbackEntry?.prompt && (
-                    <div style={{ fontSize: 12.5, color: '#6E5446', marginTop: 6 }}>{fallbackEntry.prompt}</div>
-                  )}
                 </div>
               </div>
             ) : (
@@ -177,8 +180,12 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: '#8E4A57' }}>【台下席间】</div>
                   <div style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 8 }}>{reactionView.audience}</div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#A8803F' }}>【后台搭档】</div>
-                  <div style={{ fontSize: 14, lineHeight: 1.6 }}>{reactionView.partner}</div>
+                  {reactionView.partner && (
+                    <>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#A8803F' }}>【后台搭档】</div>
+                      <div style={{ fontSize: 14, lineHeight: 1.6 }}>{reactionView.partner}</div>
+                    </>
+                  )}
                 </div>
                 <div style={{ textAlign: 'right', marginTop: 8 }}>
                   <KButton variant="short-pink" onClick={openSealModal}>
@@ -213,22 +220,23 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
                 key={i}
                 variant="long-cream"
                 heightPx={36}
-                onClick={() =>
+                onClick={() => {
+                  // a written narration reaction describes the house, not a partner's line (测试记录6 二-2)
+                  const narrated = opt.isNarration || !opt.reactionSpeaker || opt.reactionSpeaker === '旁白';
                   finalizeGrade(
                     opt.grade,
-                    '前排贵妇停下摇扇，顺着你的词望向台灯。',
-                    `${opt.reactionSpeaker}：${opt.reactionText}`
-                  )
-                }
+                    narrated ? opt.reactionText : '前排贵妇停下摇扇，顺着你的词望向台灯。',
+                    narrated ? '' : `${opt.reactionSpeaker}：${opt.reactionText}`
+                  );
+                }}
               >
                 {opt.text}
               </KButton>
             ))}
           </div>
         ) : (
-          <KInputbar>
+          <KInputbar tabLabel="你接词" style={{ marginTop: 26 }}>
             <form onSubmit={handleSubmitText} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap' }}>你接词：</span>
               <input
                 className="rococo-input"
                 value={input}
@@ -257,8 +265,8 @@ export const ImprovMinigame: React.FC<ImprovMinigameProps> = ({
         <MinigameResultModal
           title="临场救场"
           result={pendingResult}
-          partnerName="剧场评审"
-          partnerQuote={reactionView?.partner || '这一句接得巧，前排没人瞧出端倪。'}
+          partnerName={reactionView?.partner ? "后台搭档" : "台下"}
+          partnerQuote={reactionView?.partner || reactionView?.audience || '这一句接得巧，前排没人瞧出端倪。'}
           onConfirm={() => onComplete(pendingResult)}
         />
       )}

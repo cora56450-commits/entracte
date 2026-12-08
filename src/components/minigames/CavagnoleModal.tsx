@@ -20,6 +20,16 @@ const SLOT_MOTIFS: Record<number, string> = {
   6: '爱心',
   7: '王冠',
 };
+/** cell boxes on mg_cavagnole_board.png (526×320), in % : left, top, right, bottom */
+const SLOT_RECTS: Record<number, [number, number, number, number]> = {
+  1: [8, 16.5, 35, 53.5],
+  2: [36.3, 16.5, 64.4, 53.5],
+  3: [65.7, 16.5, 92.3, 53.5],
+  4: [8, 54.5, 28.6, 90],
+  5: [29.6, 54.5, 51.2, 90],
+  6: [52.2, 54.5, 72.4, 90],
+  7: [73.4, 54.5, 92.3, 90],
+};
 
 function renderBallVisual(num: number): React.ReactNode {
   if (num >= 1 && num <= 5) {
@@ -137,68 +147,67 @@ export const CavagnoleModal: React.FC<CavagnoleModalProps> = ({ money, betOption
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 'min(560px, 100%)', position: 'relative', aspectRatio: '16 / 10' }}>
+          {/* 测试记录4 7-4: the board's own cells are the buttons; number in each cell's top-left corner */}
+          <div style={{ width: 'min(560px, 100%)', position: 'relative', aspectRatio: '526 / 320' }}>
             <img
               src="./assets/ui/parts/mg_cavagnole_board.png"
               alt="卡瓦尼奥尔牌盘"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
             />
-            <div
-              style={{
-                position: 'relative',
-                zIndex: 2,
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                padding: '0 8%',
-              }}
-            >
-              {SLOTS.map((num) => {
-                const selected = pickedNum === num;
-                const matched = drawnBall === num;
-                return (
-                  <button
-                    key={num}
-                    type="button"
-                    disabled={drawnBall !== null}
-                    onClick={() => setPickedNum(num)}
+            {SLOTS.map((num) => {
+              const r = SLOT_RECTS[num];
+              const selected = pickedNum === num;
+              const matched = drawnBall === num;
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  title={`${num} 号 · ${SLOT_MOTIFS[num]}`}
+                  disabled={drawnBall !== null}
+                  onClick={() => setPickedNum(num)}
+                  style={{
+                    position: 'absolute',
+                    left: `${r[0]}%`,
+                    top: `${r[1]}%`,
+                    width: `${r[2] - r[0]}%`,
+                    height: `${r[3] - r[1]}%`,
+                    borderRadius: 6,
+                    border: matched ? '3px solid #8E4A57' : selected ? '3px solid #D46F86' : '1px solid transparent',
+                    background: matched ? 'rgba(231,185,180,0.35)' : selected ? 'rgba(244,196,205,0.22)' : 'transparent',
+                    boxShadow: selected ? '0 0 12px rgba(231,154,168,0.8)' : 'none',
+                    cursor: drawnBall === null ? 'pointer' : 'default',
+                    padding: 0,
+                  }}
+                >
+                  <span
                     style={{
-                      width: 50,
-                      height: 68,
-                      borderRadius: 8,
-                      border: matched
-                        ? '2.5px solid #8E4A57'
-                        : selected
-                        ? '2.5px solid #C9A35E'
-                        : '1px solid rgba(74,50,38,0.4)',
-                      background: matched
-                        ? 'rgba(231,185,180,0.88)'
-                        : selected
-                        ? 'rgba(247,238,223,0.95)'
-                        : 'rgba(247,238,223,0.68)',
-                      cursor: drawnBall === null ? 'pointer' : 'default',
-                      fontWeight: 800,
-                      fontSize: 16,
+                      position: 'absolute',
+                      left: 5,
+                      top: 4,
+                      minWidth: 20,
+                      height: 20,
+                      borderRadius: 999,
+                      background: selected ? '#F2B8C4' : 'rgba(247,238,223,0.92)',
+                      border: '1px solid #C9A35E',
                       color: '#4A3226',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: selected ? '0 0 12px rgba(201,163,94,0.7)' : 'none',
+                      fontSize: 12.5,
+                      fontWeight: 800,
+                      lineHeight: '18px',
+                      textAlign: 'center',
                     }}
                   >
-                    <span>{num}</span>
-                    <span style={{ fontSize: 10, color: '#6E5446', fontWeight: 600 }}>{SLOT_MOTIFS[num]}</span>
-                    {selected && (
-                      <img src="./assets/ui/parts/mg_counters.png" alt="筹码" style={{ width: 20, height: 20, marginTop: 2 }} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                    {num}
+                  </span>
+                  {selected && (
+                    <img
+                      src="./assets/ui/parts/mg_counters.png"
+                      alt="筹码"
+                      style={{ position: 'absolute', right: 5, bottom: 4, width: 22, height: 22 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -226,7 +235,7 @@ export const CavagnoleModal: React.FC<CavagnoleModalProps> = ({ money, betOption
             paddingOverride="12% 11% 10% 11%"
             contentClassName="text-center flex flex-col justify-center"
           >
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#8E4A57' }}>波瓦罗斯姑母耳语</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#8E4A57' }}>布瓦罗兹夫人耳语</div>
             <div style={{ fontSize: 12.5, lineHeight: 1.5, marginTop: 4 }}>
               押中一格赔 <strong>{multiplier} 倍</strong>！手气不好就趁早收手，别把戏服钱全送给夫人。
             </div>
@@ -271,7 +280,7 @@ export const CavagnoleModal: React.FC<CavagnoleModalProps> = ({ money, betOption
         <MinigameResultModal
           title="牌局结算"
           result={pendingResult}
-          partnerName="姑母波瓦罗斯太太"
+          partnerName="布瓦罗兹夫人（姑母）"
           partnerQuote={
             netDelta > 0
               ? '手气不错，快把金币捂紧了放进内袋！'

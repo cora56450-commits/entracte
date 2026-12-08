@@ -101,6 +101,9 @@ export interface LocationConfig {
 }
 
 export interface GameConfig {
+  /** per-CG framing when the important part sits behind the dialogue box: zoom ≥ 1, anchors 0..1
+   *  (0 = keep the left/top edge, 1 = keep the right/bottom edge) */
+  cgFraming?: Record<string, { zoom: number; anchorX?: number; anchorY?: number }>;
   apiDefaults: {
     baseUrl: string;
     model: string;
@@ -290,6 +293,7 @@ export interface QuizQuestion {
   options: Array<{
     text: string;
     isCorrect: boolean;
+    rightFeedback?: string;
     wrongFeedback?: string;
   }>;
 }
@@ -409,6 +413,8 @@ export interface MinigameRuntimeResult {
   grade: 'S' | 'A' | 'B' | 'C' | '妙' | '可' | '砸';
   percent?: number;
   clap: number;
+  /** dance: missteps this round (for lines like 「你踩错了{minigame.misses_zh}次」) */
+  misses?: number;
   win?: boolean;
   betWonDelta?: number;
   summaryText?: string;

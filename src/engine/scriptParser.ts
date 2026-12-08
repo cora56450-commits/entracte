@@ -227,8 +227,10 @@ export function parseDayScript(rawText: string, dayIndex: number, fileName: stri
             const arrow = body.lastIndexOf('->');
             const text = arrow > -1 ? body.slice(0, arrow).trim() : body;
             const res = arrow > -1 ? body.slice(arrow + 2).trim() : 'correct';
-            if (res === 'correct') {
-              curQ.options.push({ text, isCorrect: true });
+            if (res === 'correct' || res.startsWith('correct ')) {
+              // `-> correct 吕西安：「…」` gives this question its own praise (测试记录6 三-4)
+              const praise = res.slice('correct'.length).trim();
+              curQ.options.push(praise ? { text, isCorrect: true, rightFeedback: praise } : { text, isCorrect: true });
             } else {
               const fb = res.startsWith('wrong') ? res.slice(5).trim() : res;
               curQ.options.push({ text, isCorrect: false, wrongFeedback: fb });

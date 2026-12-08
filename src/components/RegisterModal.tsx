@@ -137,7 +137,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({ initialProfile, hi
           {/* Right: Registration ledger form */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
             <div style={{ fontSize: 13, color: '#6E5446' }}>
-              {hint || '姑母波瓦罗斯太太拿着鹅毛笔，等着在花名册上落墨。'}
+              {hint || '姑母布瓦罗兹夫人拿着鹅毛笔，等着在花名册上落墨。'}
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10 }}>
@@ -171,7 +171,16 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({ initialProfile, hi
                       variant={gender === g ? 'short-pink' : 'short-cream'}
                       minWidthPx={64}
                       heightPx={34}
-                      style={{ width: 64, padding: 0 }}
+                      // 测试记录6 三-6: selection as clear as the talent cards (pink fill + rim)
+                      style={{
+                        width: 64,
+                        padding: 0,
+                        borderRadius: 8,
+                        outline: gender === g ? '2px solid #8E4A57' : 'none',
+                        outlineOffset: 2,
+                        background: gender === g ? 'rgba(231,185,180,0.42)' : undefined,
+                        fontWeight: gender === g ? 800 : 500,
+                      }}
                       onClick={() => setGender(g)}
                     >
                       {g}
@@ -191,6 +200,11 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({ initialProfile, hi
                     color={o.color}
                     active={origin === o.name}
                     onClick={() => setOrigin(o.name)}
+                    style={
+                      origin === o.name
+                        ? { outline: '2px solid #8E4A57', outlineOffset: 1, borderRadius: 6, background: 'rgba(231,185,180,0.42)', fontWeight: 800 }
+                        : undefined
+                    }
                   >
                     {o.name}
                   </KNoteButton>

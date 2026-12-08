@@ -4,6 +4,8 @@ import { KButton, KHeader } from '../ui/RococoPrimitives';
 import { MinigameResultModal } from './MinigameResultModal';
 
 interface DanceMinigameProps {
+  /** clap the day script will add for this grade (shown on the result card) */
+  clapForGrade?: (grade: string) => number | undefined;
   level: number;
   mode?: string;
   hasNaturalDance: boolean;
@@ -21,10 +23,11 @@ const GUY_QUOTES: Record<'S' | 'A' | 'B' | 'C', string> = {
   S: '踩得稳。马塞兰没抬头，可他的手杖停了半拍。',
   A: '转身利落，就是袖口掀得有点急。第一排看得很清。',
   B: '节拍勉强够得着，记号踩实一点，别总顾着躲前面那人的裙撑。',
-  C: '全团的粉笔记号都被你扫花了一半。退到第三排稳一稳。',
+  C: '全团的粉笔记号都被你扫花了一半。下回先听拍子，再迈脚。',
 };
 
 export const DanceMinigame: React.FC<DanceMinigameProps> = ({
+  clapForGrade,
   level,
   mode,
   hasNaturalDance,
@@ -93,11 +96,14 @@ export const DanceMinigame: React.FC<DanceMinigameProps> = ({
     const t = config.minigames.gradeThresholds;
     const grade: 'S' | 'A' | 'B' | 'C' =
       percent >= t.S ? 'S' : percent >= t.A ? 'A' : percent >= t.B ? 'B' : 'C';
-    const clap = config.minigames.clap[grade] ?? 1;
+    let clap = config.minigames.clap[grade] ?? 1;
+    const scripted = clapForGrade?.(grade);
+    if (scripted !== undefined) clap = scripted;
     setPendingResult({
       grade,
       percent,
       clap,
+      misses: finalMistakes,
       statsText: `失误 ${finalMistakes} 次（上限 ${maxMistakes} 次）${caughtSixth ? ' · 接住居伊第六拍' : ''}`,
     });
   };
