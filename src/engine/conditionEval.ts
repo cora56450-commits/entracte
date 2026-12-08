@@ -71,9 +71,9 @@ export function resolveValue(token: string, state: GameState, config?: GameConfi
     // 测试记录6 12-6 (Cora): Lucien keeps his old nickname, but corrects himself once she has moved up
     case 'lucien_addr':
       return state.roleRow === 1
-        ? '第三排左数第二位——不对，如今是第一排了，我这张嘴还留在第三排'
+        ? '第三排左数第二位。不对，如今是第一排了，我这张嘴还留在第三排'
         : state.roleRow === 2
-        ? '第三排左数第二位——哦，第二排了，恕我眼拙'
+        ? '第三排左数第二位。哦，第二排了，恕我眼拙'
         : '第三排左数第二位';
     case 'minigame.grade':
       return state.lastMinigame.grade;
